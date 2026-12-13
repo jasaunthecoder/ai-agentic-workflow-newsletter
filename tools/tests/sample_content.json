@@ -1,0 +1,223 @@
+{
+  "publication": "data_jobs",
+  "format": "standard",
+  "title": "SAMPLE ISSUE: Test Data Only",
+  "subtitle": "Fixture used to test the newsletter tools. Every number here is made up.",
+  "preheader": "Fixture issue for tool testing. Not real data.",
+  "date": "2026-12-13",
+  "topic": "tool test fixture",
+  "intro": "<p>This fixture exercises every block in the template: stat cards, three chart kinds, a header image, a section image, sources and methods. <strong>None of these numbers are real.</strong></p>",
+  "tldr": [
+    "Fake headline one about the sample market.",
+    "Fake headline two, with a longer sentence to test wrapping across lines in the TL;DR box.",
+    "Fake headline three."
+  ],
+  "sections": [
+    {
+      "heading": "Demand in the sample market",
+      "body_html": "<p>Sample paragraph. Postings in the made-up series rose and then flattened. This text exists only to test layout and line length in the email body.</p>",
+      "visual_id": "postings_trend",
+      "my_take": "Sample opinion: this fake trend looks steady, so I'd keep building SQL depth first."
+    },
+    {
+      "heading": "What the sample postings pay",
+      "body_html": "<p>Another sample paragraph, followed by an own-analysis chart and a section illustration.</p><ul><li>Sample bullet one</li><li>Sample bullet two</li></ul>",
+      "visual_id": "salary_compare"
+    },
+    {
+      "heading": "Skills in sample postings",
+      "body_html": "<p>A horizontal bar chart with long category labels.</p>",
+      "visual_id": "skills_share",
+      "my_take": "Sample opinion: learn one BI tool well rather than two badly."
+    },
+    {
+      "heading": "Section with an illustration",
+      "body_html": "<p>This section carries the section image.</p>",
+      "visual_id": "art_pipeline"
+    }
+  ],
+  "stats": [
+    {
+      "label": "Sample median salary",
+      "value": "$95K",
+      "context": "Fake value from fixture postings",
+      "source_type": "own_analysis",
+      "method_ref": "m1"
+    },
+    {
+      "label": "Sample job growth",
+      "value": "+12%",
+      "context": "Fake projection",
+      "source_type": "primary",
+      "source_ref": "s1"
+    },
+    {
+      "label": "Sample postings",
+      "value": "1,234",
+      "context": "Fake count",
+      "source_type": "primary",
+      "source_ref": "s2"
+    }
+  ],
+  "visuals": [
+    {
+      "id": "header_art",
+      "type": "image",
+      "role": "header",
+      "prompt": "The mascot standing on a rooftop overlooking a glowing neon city of data pipes at night",
+      "use_mascot": true,
+      "alt": "The GOAT Mode mascot overlooking a neon data city"
+    },
+    {
+      "id": "art_pipeline",
+      "type": "image",
+      "role": "section",
+      "prompt": "The mascot welding together glowing pipes in a futuristic workshop, sparks flying",
+      "use_mascot": true,
+      "alt": "The mascot building a data pipeline"
+    },
+    {
+      "id": "postings_trend",
+      "type": "chart",
+      "chart_kind": "line",
+      "title": "Sample postings over time",
+      "subtitle": "Fake monthly index, Jan = 100",
+      "data": {
+        "labels": [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug"
+        ],
+        "series": [
+          {
+            "name": "Analyst",
+            "values": [
+              100,
+              104,
+              99,
+              108,
+              112,
+              110,
+              115,
+              118
+            ]
+          },
+          {
+            "name": "Engineer",
+            "values": [
+              100,
+              98,
+              101,
+              105,
+              103,
+              109,
+              112,
+              111
+            ]
+          }
+        ]
+      },
+      "unit": "",
+      "source_type": "primary",
+      "source_ref": "s2",
+      "alt": "Line chart of a fake postings index for analyst and engineer roles, January to August"
+    },
+    {
+      "id": "salary_compare",
+      "type": "chart",
+      "chart_kind": "comparison",
+      "title": "Sample salary by role",
+      "subtitle": "Median of fixture postings, USD",
+      "data": {
+        "labels": [
+          "Analyst",
+          "Engineer"
+        ],
+        "series": [
+          {
+            "name": "Median",
+            "values": [
+              95000,
+              128000
+            ]
+          }
+        ]
+      },
+      "value_prefix": "$",
+      "source_type": "own_analysis",
+      "method_ref": "m1",
+      "alt": "Comparison of fake median salaries: analyst 95,000 dollars, engineer 128,000 dollars"
+    },
+    {
+      "id": "skills_share",
+      "type": "chart",
+      "chart_kind": "hbar",
+      "title": "Share of sample postings naming each skill",
+      "subtitle": "Fake shares",
+      "data": {
+        "labels": [
+          "SQL",
+          "Python",
+          "Excel / spreadsheets",
+          "Tableau or Power BI",
+          "Cloud (AWS, Azure, GCP)"
+        ],
+        "series": [
+          {
+            "name": "Share",
+            "values": [
+              78,
+              61,
+              44,
+              39,
+              27
+            ]
+          }
+        ]
+      },
+      "unit": "%",
+      "source_type": "own_analysis",
+      "method_ref": "m1",
+      "alt": "Horizontal bars of fake skill shares: SQL 78, Python 61, Excel 44, BI tools 39, cloud 27 percent"
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "title": "Sample Official Outlook (fixture)",
+      "publisher": "Example Statistics Office",
+      "url": "https://example.com/outlook",
+      "accessed": "2026-12-13",
+      "kind": "primary"
+    },
+    {
+      "id": "s2",
+      "title": "Sample Postings Index (fixture)",
+      "publisher": "Example Labor Data",
+      "url": "https://example.com/index",
+      "accessed": "2026-12-13",
+      "kind": "primary"
+    }
+  ],
+  "methods": [
+    {
+      "id": "m1",
+      "description": "Median of annualized salary midpoints from fixture postings.",
+      "data_source": "tools/tests/sample_postings.json",
+      "query": "data analyst",
+      "n_used": 7,
+      "n_excluded": 5,
+      "date_range": "2026-11-20 to 2026-12-10",
+      "output_file": "own_stats.json"
+    }
+  ],
+  "takeaways": [
+    "Fake takeaway one.",
+    "Fake takeaway two."
+  ]
+}

@@ -1,0 +1,122 @@
+{%- set C = style.colors -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ c.title }}</title>
+<style>
+  @font-face { font-family:"Chakra Petch"; font-weight:700; src:url("{{ fonts.headline }}"); }
+  @font-face { font-family:"Rajdhani"; font-weight:500; src:url("{{ fonts.body }}"); }
+  @font-face { font-family:"Rajdhani"; font-weight:700; src:url("{{ fonts.body_bold }}"); }
+  @page { size: Letter; margin: 0; }
+  * { box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  html, body { margin:0; padding:0; background:{{ C.page_bg }}; }
+  body { font-family:"Rajdhani", Arial, sans-serif; font-weight:500; color:{{ C.text }};
+         font-size:{{ 10.5 if compact else 11.5 }}pt; line-height:{{ 1.3 if compact else 1.38 }}; }
+  .page { padding:0.45in 0.5in {{ 0.05 if compact else 0.4 }}in 0.5in; }
+  .frame { border:1px solid {{ C.primary }}; background:{{ C.card_bg }}; padding:0.28in 0.32in;
+           -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+  h1,h2,h3,.label { font-family:"Chakra Petch", Arial, sans-serif; font-weight:700; margin:0; }
+  .mast { display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid {{ C.primary }}; padding-bottom:8px; }
+  .mast img { height:{{ 0.55 if compact else 0.7 }}in; }
+  .mast .meta { text-align:right; color:{{ C.highlight }}; letter-spacing:2px; font-size:8.5pt; text-transform:uppercase; }
+  h1 { font-size:{{ 20 if compact else 23 }}pt; line-height:1.1; margin-top:12px; }
+  .sub { color:{{ C.highlight }}; font-size:12pt; margin:4px 0 0 0; }
+  .hero { width:100%; margin-top:10px; border:1px solid {{ C.border }}; display:block;
+          max-height:2.8in; object-fit:cover; }
+  .intro p { margin:8px 0 0 0; }
+  .panel { background:{{ C.panel_bg }}; padding:8px 12px; margin-top:10px; }
+  .panel.gold { border-left:4px solid {{ C.primary }}; }
+  .panel.mag { border-left:4px solid {{ C.accent }}; }
+  .label { font-size:8.5pt; letter-spacing:2px; }
+  .gold-t { color:{{ C.primary }}; } .mag-t { color:{{ C.accent }}; } .cyan-t { color:{{ C.highlight }}; }
+  ul.tight { margin:4px 0 0 0; padding-left:16px; } ul.tight li { margin:2px 0; }
+  .stats { display:flex; gap:8px; margin-top:10px; }
+  .stat { flex:1; background:{{ C.panel_bg }}; border:1px solid {{ C.border }}; border-top:3px solid {{ C.accent }}; padding:6px 10px; }
+  .stat .v { font-family:"Chakra Petch"; font-weight:700; color:{{ C.primary }}; font-size:{{ 17 if compact else 19 }}pt; line-height:1.1; }
+  .stat .l { font-weight:700; font-size:9.5pt; }
+  .stat .x { color:{{ C.muted }}; font-size:8.5pt; }
+  .kicker { margin-top:14px; font-family:"Chakra Petch"; font-weight:700; color:{{ C.highlight }}; letter-spacing:3px; font-size:9pt; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; margin-top:12px; }
+  .grid.one { grid-template-columns:1fr; } .grid.one .sec img { width:72%; }
+  .sec { break-inside:auto; } .sec h2, .sec img, .sec .take { break-inside:avoid; break-after:auto; } .sec h2 { break-after:avoid; }
+  .sec h2 { font-size:{{ 12 if compact else 13 }}pt; padding-left:12px; position:relative; }
+  .sec h2:before { content:""; position:absolute; left:0; top:0.35em; width:7px; height:7px; background:{{ C.accent }}; }
+  .sec .rule { width:50px; height:2px; background:{{ C.primary }}; margin:4px 0 4px 0; }
+  .sec .body p { margin:0 0 5px 0; } .sec .body ul { margin:0 0 5px 0; padding-left:16px; }
+  .sec .body strong { color:{{ C.primary }}; }
+  .sec img { width:100%; display:block; border:1px solid {{ C.border }}; margin-top:4px; }
+  .ref { color:{{ C.highlight }}; font-size:8pt; }
+  .take { border-left:3px solid {{ C.accent }}; padding:2px 0 2px 8px; margin-top:6px; color:{{ C.muted }}; font-style:italic; font-size:{{ 9.5 if compact else 10 }}pt; }
+  .take .label { font-style:normal; color:{{ C.accent }}; font-size:7.5pt; display:block; }
+  .action { background:{{ C.primary }}; color:{{ C.on_primary }}; padding:8px 12px; margin-top:12px; break-inside:avoid; }
+  .action .label { color:{{ C.on_primary }}; }
+  .action .t { font-weight:700; font-size:12.5pt; line-height:1.3; }
+  .moves { border:1px solid {{ C.highlight }}; padding:8px 12px; margin-top:12px; break-inside:avoid; }
+  .sources { margin-top:12px; border-top:1px solid {{ C.border }}; padding-top:8px; font-size:{{ 7.5 if compact else 8 }}pt; color:{{ C.muted }}; line-height:{{ 1.25 if compact else 1.35 }}; }
+  .sources p { margin:0 0 3px 0; }{% if compact %} .sources p { display:inline; margin:0 8px 0 0; }{% endif %} .sources a { color:{{ C.highlight }}; text-decoration:none; }
+  .foot { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
+  .foot img { height:0.32in; } .foot span { color:{{ C.highlight }}; font-size:9pt; }
+</style>
+</head>
+<body><div class="page"><div class="frame">
+
+  <div class="mast">
+    {% if img.logo_full %}<img src="{{ img.logo_full }}" alt="{{ style.brand.name }}">{% endif %}
+    <div class="meta">{{ pub.name }}<br>{{ c.date_display }}</div>
+  </div>
+
+  <h1>{{ c.title }}</h1>
+  {% if c.subtitle %}<p class="sub">{{ c.subtitle }}</p>{% endif %}
+  {% if header_src and not compact %}<img class="hero" src="{{ header_src }}" alt="">{% endif %}
+  <div class="intro">{{ c.intro | safe }}</div>
+
+  {% if c.format == "lesson" and c.learned_html %}
+  <div class="panel mag"><div class="label mag-t">WHAT I LEARNED</div>{{ c.learned_html | safe }}</div>
+  {% endif %}
+
+  <div class="panel gold"><div class="label gold-t">TL;DR</div>
+    <ul class="tight">{% for t in c.tldr %}<li>{{ t }}</li>{% endfor %}</ul></div>
+
+  {% if stats %}
+  <div class="stats">{% for s in stats %}
+    <div class="stat"><div class="v">{{ s.value }}</div><div class="l">{{ s.label }}</div>
+      <div class="x">{{ s.context }} <span class="ref">[{{ s.ref }}]</span></div></div>
+  {% endfor %}</div>
+  {% endif %}
+
+  {% if c.format == "lesson" %}<div class="kicker">WHAT THE DATA SAYS</div>{% endif %}
+  <div class="grid{{ ' one' if sections|length == 1 else '' }}">
+  {% for sec in sections %}
+    <div class="sec">
+      <h2>{{ sec.heading }}</h2><div class="rule"></div>
+      <div class="body">{{ sec.body_html | safe }}</div>
+      {% if sec.img %}<img src="{{ sec.img }}" alt="">{% if sec.ref %}<div class="ref">Source [{{ sec.ref }}]</div>{% endif %}{% endif %}
+      {% if sec.my_take %}<div class="take"><span class="label">MY TAKE</span>{{ sec.my_take }}</div>{% endif %}
+    </div>
+  {% endfor %}
+  </div>
+
+  {% if c.format == "lesson" and c.action %}
+  <div class="action"><div class="label">YOUR ONE ACTION THIS WEEK</div><div class="t">{{ c.action }}</div></div>
+  {% endif %}
+  {% if c.takeaways %}
+  <div class="moves"><div class="label cyan-t">YOUR MOVES <span class="mag-t">· MY TAKE</span></div>
+    <ul class="tight">{% for t in c.takeaways %}<li>{{ t }}</li>{% endfor %}</ul></div>
+  {% endif %}
+
+  <div class="sources">
+    <div class="label" style="color:{{ C.text }};font-size:9pt;margin-bottom:4px;">SOURCES AND METHODS</div>
+    {% for r in refs %}<p><span class="gold-t">[{{ r.n }}]</span>
+      {% if r.kind == "source" %}{{ r.item.publisher }}, <a href="{{ r.item.url }}">{{ r.item.title }}</a> (accessed {{ r.item.accessed }}).
+      {% else %}Our analysis: {{ r.item.description }} Data: {{ r.item.data_source }}; query "{{ r.item.query }}"; {{ r.item.n_used }} used, {{ r.item.n_excluded }} excluded; posted {{ r.item.date_range }}. A snapshot, not a national estimate.{% endif %}</p>
+    {% endfor %}
+    <p>"My take" marks opinion; everything else is sourced. Illustrations are AI-generated and contain no data.</p>
+  </div>
+
+  <div class="foot">
+    {% if img.wordmark %}<img src="{{ img.wordmark }}" alt="">{% endif %}
+    <span>{{ style.brand.tagline }}</span>
+  </div>
+</div></div></body>
+</html>

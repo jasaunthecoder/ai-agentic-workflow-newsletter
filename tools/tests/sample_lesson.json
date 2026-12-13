@@ -1,0 +1,121 @@
+{
+  "publication": "example_lesson",
+  "format": "lesson",
+  "title": "SAMPLE LESSON: Test Data Only",
+  "subtitle": "Fixture for the lesson format. Every number is made up.",
+  "preheader": "Fixture lesson for tool testing.",
+  "date": "2026-12-13",
+  "topic": "tool test fixture",
+  "intro": "<p>Sample intro for the lesson format. None of these numbers are real.</p>",
+  "learned_html": "<p>Sample lesson: shipping a small automation every week beat planning a big one. Consistency compounds.</p>",
+  "tldr": [
+    "Sample point one.",
+    "Sample point two."
+  ],
+  "sections": [
+    {
+      "heading": "What the sample data shows",
+      "body_html": "<p>Sample sourced fact paragraph about adoption.</p>",
+      "visual_id": "postings_trend",
+      "my_take": "Sample opinion: small weekly wins are easier to sustain."
+    }
+  ],
+  "stats": [
+    {
+      "label": "Sample job growth",
+      "value": "+12%",
+      "context": "Fake projection",
+      "source_type": "primary",
+      "source_ref": "s1"
+    },
+    {
+      "label": "Sample postings",
+      "value": "1,234",
+      "context": "Fake count",
+      "source_type": "primary",
+      "source_ref": "s2"
+    }
+  ],
+  "visuals": [
+    {
+      "id": "header_art",
+      "type": "image",
+      "role": "header",
+      "prompt": "The mascot standing on a rooftop overlooking a glowing neon city of data pipes at night",
+      "use_mascot": true,
+      "alt": "The GOAT Mode mascot overlooking a neon data city"
+    },
+    {
+      "id": "postings_trend",
+      "type": "chart",
+      "chart_kind": "line",
+      "title": "Sample postings over time",
+      "subtitle": "Fake monthly index, Jan = 100",
+      "data": {
+        "labels": [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug"
+        ],
+        "series": [
+          {
+            "name": "Analyst",
+            "values": [
+              100,
+              104,
+              99,
+              108,
+              112,
+              110,
+              115,
+              118
+            ]
+          },
+          {
+            "name": "Engineer",
+            "values": [
+              100,
+              98,
+              101,
+              105,
+              103,
+              109,
+              112,
+              111
+            ]
+          }
+        ]
+      },
+      "unit": "",
+      "source_type": "primary",
+      "source_ref": "s2",
+      "alt": "Line chart of a fake postings index for analyst and engineer roles, January to August"
+    }
+  ],
+  "sources": [
+    {
+      "id": "s1",
+      "title": "Sample Official Outlook (fixture)",
+      "publisher": "Example Statistics Office",
+      "url": "https://example.com/outlook",
+      "accessed": "2026-12-13",
+      "kind": "primary"
+    },
+    {
+      "id": "s2",
+      "title": "Sample Postings Index (fixture)",
+      "publisher": "Example Labor Data",
+      "url": "https://example.com/index",
+      "accessed": "2026-12-13",
+      "kind": "primary"
+    }
+  ],
+  "methods": [],
+  "takeaways": [],
+  "action": "Pick one repetitive task this week and automate just the first step."
+}

@@ -1,0 +1,23 @@
+# Secrets
+.env
+credentials.json
+token.json
+
+# Disposable intermediates
+.tmp/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Local Claude settings
+.claude/settings.local.json
+
+# Private workflows and config: never commit
+workflows/private/
+config/private/
+
+# QA log can mention flagged private terms
+qa-log.md

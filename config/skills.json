@@ -1,0 +1,19 @@
+{
+  "_note": "Skill -> regex patterns matched against posting descriptions (word boundaries added automatically unless the pattern has its own). case_sensitive=true for short acronyms. Edit freely; the chart uses `name`.",
+  "skills": [
+    {"name": "SQL", "patterns": ["SQL", "T-SQL", "PostgreSQL", "MySQL"], "case_sensitive": true},
+    {"name": "Python", "patterns": ["python", "pandas", "pyspark"]},
+    {"name": "Excel", "patterns": ["excel", "spreadsheets?"]},
+    {"name": "Power BI", "patterns": ["power ?bi"]},
+    {"name": "Tableau", "patterns": ["tableau"]},
+    {"name": "Looker", "patterns": ["looker"]},
+    {"name": "dbt", "patterns": ["dbt"]},
+    {"name": "Spark", "patterns": ["spark", "pyspark"]},
+    {"name": "Airflow", "patterns": ["airflow"]},
+    {"name": "Snowflake", "patterns": ["snowflake"]},
+    {"name": "Databricks", "patterns": ["databricks", "lakehouse"]},
+    {"name": "Cloud (AWS/Azure/GCP)", "patterns": ["AWS", "Amazon Web Services", "Azure", "GCP", "Google Cloud"], "case_sensitive": true},
+    {"name": "AI / ML (any mention)", "patterns": ["AI", "A\\.I\\.", "artificial intelligence", "machine learning", "ML", "LLMs?", "large language models?", "generative AI", "GenAI", "gen AI"], "case_sensitive": true},
+    {"name": "GenAI / LLMs", "patterns": ["LLMs?", "large language models?", "generative AI", "GenAI", "gen AI", "prompt engineering", "RAG"], "case_sensitive": true}
+  ]
+}

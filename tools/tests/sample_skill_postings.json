@@ -1,0 +1,71 @@
+[
+ {
+  "id": "s1",
+  "query": "data analyst",
+  "title": "Data Analyst",
+  "company": "A",
+  "location": "Remote",
+  "posted_date": "2026-12-01",
+  "job_type": "Full-time",
+  "description": "Write SQL and Python. Build Power BI dashboards. Explore AI tools."
+ },
+ {
+  "id": "s2",
+  "query": "data analyst",
+  "title": "Data Analyst",
+  "company": "B",
+  "location": "Remote",
+  "posted_date": "2026-12-02",
+  "job_type": "Full-time",
+  "description": "Advanced Excel and Tableau. PostgreSQL a plus."
+ },
+ {
+  "id": "s3",
+  "query": "data analyst",
+  "title": "Senior Data Analyst",
+  "company": "C",
+  "location": "NYC",
+  "posted_date": "2026-12-03",
+  "job_type": "Full-time",
+  "description": "Experience with machine learning and LLMs. Python, pandas, AWS."
+ },
+ {
+  "id": "s4",
+  "query": "data analyst",
+  "title": "Data Analyst",
+  "company": "D",
+  "location": "Austin",
+  "posted_date": "2026-12-04",
+  "job_type": "Full-time",
+  "description": "Must be detail oriented; maintain sql queries and spreadsheets. Fair hiring."
+ },
+ {
+  "id": "s5",
+  "query": "data analyst",
+  "title": "Data Analyst",
+  "company": "A",
+  "location": "Denver",
+  "posted_date": "2026-12-05",
+  "job_type": "Full-time",
+  "description": "Duplicate of s1 in another city. SQL SQL SQL."
+ },
+ {
+  "id": "s6",
+  "query": "data analyst",
+  "title": "Data Analyst",
+  "company": "E",
+  "location": "Remote",
+  "posted_date": "2026-12-06",
+  "job_type": "Part-time",
+  "description": "Part-time gig with SQL."
+ },
+ {
+  "id": "s7",
+  "query": "data analyst",
+  "title": "Data Analyst",
+  "company": "F",
+  "location": "Remote",
+  "posted_date": "2026-12-07",
+  "job_type": "Full-time"
+ }
+]

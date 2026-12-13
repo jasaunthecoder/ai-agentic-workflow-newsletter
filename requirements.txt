@@ -1,0 +1,8 @@
+python-dotenv
+requests
+jinja2
+premailer
+matplotlib
+pydantic
+Pillow
+pypdf

@@ -1,0 +1,81 @@
+{
+  "brand": {
+    "name": "GOAT Mode",
+    "tagline": "Put your business in GOAT Mode.",
+    "newsletter_name": "GOAT Mode Dispatch",
+    "guidelines": "brand_assets/10-brand-guidelines-2.jpg"
+  },
+  "colors": {
+    "page_bg": "#07071C",
+    "card_bg": "#10104A",
+    "panel_bg": "#181860",
+    "border": "#2A2A6A",
+    "primary": "#FCD012",
+    "accent": "#EF1CA3",
+    "highlight": "#40E6F0",
+    "text": "#FFF4E4",
+    "muted": "#B4B4D8",
+    "on_primary": "#07071C"
+  },
+  "fonts": {
+    "headline": {
+      "family": "Chakra Petch",
+      "weight": 700,
+      "file": "config/fonts/ChakraPetch-Bold.ttf",
+      "fallback": "'Chakra Petch', 'Arial Black', Arial, sans-serif"
+    },
+    "body": {
+      "family": "Rajdhani",
+      "weight": 500,
+      "file": "config/fonts/Rajdhani-Medium.ttf",
+      "fallback": "Rajdhani, Arial, Helvetica, sans-serif"
+    },
+    "body_bold": {
+      "family": "Rajdhani",
+      "weight": 700,
+      "file": "config/fonts/Rajdhani-Bold.ttf"
+    },
+    "google_fonts_url": "https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Rajdhani:wght@500;700&display=swap"
+  },
+  "logos": {
+    "full": "brand_assets/01-full-logo-transparent.png",
+    "wordmark": "brand_assets/01-wordmark-only-1.png",
+    "mascot": "brand_assets/01-mascot-only-2.png",
+    "mascot_ref": "brand_assets/01-mascot-only-2.png"
+  },
+  "charts": {
+    "series": ["#FCD012", "#EF1CA3", "#40E6F0", "#FFF4E4"],
+    "bg": "#10104A",
+    "grid": "#2A2A6A",
+    "axis": "#4A4A8A",
+    "text": "#FFF4E4",
+    "muted": "#B4B4D8",
+    "dpi": 200,
+    "width_px": 1200,
+    "height_px": 720,
+    "palette_check": "2026-12-13: CVD dE (OKLab x100) >= 9 for every pair, normal-vision >= 18, contrast vs #10104A >= 4.5. Keep this order; do not cycle or add a 5th hue."
+  },
+  "image_style": {
+    "style_prompt": "Bold esports-mascot style vector illustration with thick dark outlines and flat cel shading. Colour palette: bright golden yellow, hot neon magenta and electric cyan accents on a deep midnight-navy background, with a subtle futuristic HUD grid and soft neon glow. Energetic, confident, cyber-tech mood. Clean composition with breathing room.",
+    "mascot_prompt": "Feature the GOAT Mode mascot exactly as shown in the reference image: a fierce golden goat-dragon with two long curved dark-navy horns, spiky golden mane, glowing cyan eyes, thick neon-magenta outline and pink-gold flame breath. Keep its face, horns, colours and outline style identical to the reference; it may have a body and pose for the scene.",
+    "negative": "Absolutely no text, words, letters, numbers, digits, logos, labels, charts, graphs, dashboards with figures, or infographics anywhere in the image.",
+    "aspect_ratios": {"header": "16:9", "section": "3:2"},
+    "note": "Colours are named in words, not hex codes: digits in a prompt can get drawn as text."
+  },
+  "kie": {
+    "model": "nano-banana-3",
+    "resolution": "1K",
+    "output_format": "png",
+    "cost_per_image_usd": {"1K": 0.02, "2K": 0.03, "4K": 0.045, "8K": 0.09},
+    "confirmed_by_user": "2026-12-13",
+    "pricing_source": "https://kie.ai/pricing",
+    "docs": "https://docs.kie.ai/market/google/nano-banana-3",
+    "max_images_per_issue": 4
+  },
+  "email": {
+    "width": 600,
+    "max_html_kb": 100,
+    "max_images_mb": 2.0,
+    "image_width_px": 1200
+  }
+}

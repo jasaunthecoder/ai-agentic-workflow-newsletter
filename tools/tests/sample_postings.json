@@ -1,0 +1,15 @@
+[
+  {"id": "p1", "query": "data analyst", "title": "Data Analyst", "company": "Acme", "location": "New York, NY", "posted_date": "2026-11-20", "salary_min": 80000, "salary_max": 100000, "salary_period": "year", "url": "https://example.com/p1"},
+  {"id": "p2", "query": "data analyst", "title": "Data Analyst", "company": "Acme", "location": "New York, NY", "posted_date": "2026-11-22", "salary_min": 80000, "salary_max": 100000, "salary_period": "year", "url": "https://example.com/p2"},
+  {"id": "p3", "query": "data analyst", "title": "Senior Data Analyst", "company": "Beta", "location": "Remote", "posted_date": "2026-11-25", "salary_min": 50, "salary_max": 60, "salary_period": "hour", "url": "https://example.com/p3"},
+  {"id": "p4", "query": "data analyst", "title": "Data Analyst", "company": "Gamma", "location": "Austin, TX", "posted_date": "2026-12-01", "salary_text": "$70,000 - $80,000 a year", "url": "https://example.com/p4"},
+  {"id": "p5", "query": "data analyst", "title": "Data Analyst II", "company": "Delta", "location": "Chicago, IL", "posted_date": "2026-12-03", "salary_min": 8000, "salary_max": 8000, "salary_period": "month", "url": "https://example.com/p5"},
+  {"id": "p6", "query": "data analyst", "title": "Data Analyst", "company": "Epsilon", "location": "Denver, CO", "posted_date": "2026-12-05", "url": "https://example.com/p6"},
+  {"id": "p7", "query": "data analyst", "title": "Data Analytics Manager", "company": "Zeta", "location": "Remote", "posted_date": "2026-12-06", "salary_min": 150000, "salary_max": 170000, "salary_period": "year", "url": "https://example.com/p7"},
+  {"id": "p8", "query": "data analyst", "title": "Business Data Analyst", "company": "Eta", "location": "Remote", "posted_date": "2026-12-07", "salary_text": "From $85,000 a year", "url": "https://example.com/p8"},
+  {"id": "p9", "query": "data analyst", "title": "Data Analyst", "company": "Theta", "location": "Seattle, WA", "posted_date": "2026-12-10", "salary_min": 1800, "salary_max": 1800, "salary_period": "week", "url": "https://example.com/p9"},
+  {"id": "p10", "query": "data analyst", "title": "Marketing Data Analyst", "company": "Iota", "location": "Boston, MA", "posted_date": "2026-11-28", "salary_text": "$40 an hour", "url": "https://example.com/p10"},
+  {"id": "p11", "query": "data analyst", "title": "Data Analyst Intern", "company": "Kappa", "location": "Remote", "posted_date": "2026-12-02", "salary_min": 20, "salary_max": 20, "salary_period": "hour", "url": "https://example.com/p11"},
+  {"id": "p12", "query": "data analyst", "title": "Data Analyst", "company": "Lambda", "location": "Miami, FL", "posted_date": "2026-12-09", "salary_min": 5000, "salary_max": 6000, "salary_period": "year", "url": "https://example.com/p12"},
+  {"id": "e1", "query": "data engineer", "title": "Data Engineer", "company": "Mu", "location": "Remote", "posted_date": "2026-12-04", "salary_text": "$120K - $140K a year", "url": "https://example.com/e1"}
+]

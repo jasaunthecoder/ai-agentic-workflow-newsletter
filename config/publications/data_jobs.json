@@ -1,0 +1,23 @@
+{
+  "id": "data_jobs",
+  "name": "GOAT Mode Dispatch: Data Jobs",
+  "workflow": "workflows/newsletter_data_jobs.md",
+  "format": "standard",
+  "audience": "Aspiring and working data analysts and data engineers deciding what to learn and where to aim next.",
+  "tone": "Direct, energetic, practical. Sourced facts stated plainly; opinions only inside a labeled 'My take'.",
+  "brand": "config/newsletter_style.json",
+  "privacy": "basic",
+  "auto_send": false,
+  "sender_env": "NEWSLETTER_SENDER",
+  "gmail_tool": "mcp__claude_ai_Gmail__create_draft",
+  "delivery": {
+    "gmail_draft": true,
+    "pdf": true,
+    "drive_folder_path": "My Claude projects/Newsletters/data-jobs",
+    "drive_folder_env": "DRIVE_FOLDER_DATA_JOBS"
+  },
+  "cta": {
+    "text": "Enter GOAT Mode",
+    "url": "https://www.linkedin.com/in/jasaun-knight/"
+  }
+}
