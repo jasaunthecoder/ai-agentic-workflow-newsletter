@@ -1,7 +1,7 @@
 # Workflow: Data Jobs Newsletter (entry point 1)
 
 ## Objective
-A GOAT Mode issue on the **whole data job market** for data analysts and data engineers: hiring trends, skills in demand, AI's impact, and pay. Sourced facts are kept apart from Jasaun's opinion, which appears only under **"My take"**. Delivered as a Gmail draft + PDF for his review.
+A GOAT Mode issue on the **whole data job market** for data analysts and data engineers: hiring trends, skills in demand, AI's impact, and pay. Sourced facts are kept apart from The owner's opinion, which appears only under **"My take"**. Delivered as a Gmail draft + PDF for the owner's review.
 
 **Publication config:** `config/publications/data_jobs.json` (format `standard`, privacy `basic`, sender and Drive folder from `.env`).
 After the topic steps below, continue with **`workflows/shared_pipeline.md`** (it holds the hard rules: sourcing, facts vs. "My take", image cost gate, privacy, human review).
@@ -38,7 +38,7 @@ Each section has sourced facts (`body_html` + stats/charts), then an optional `m
    - Under 30 postings: say "in the N postings we collected", never a national figure.
 4. **Research primary sources** (shared sourcing rule): 5–10 searches, 6–12 pages. Write `research.md` with a **Primary** list (publisher, title, URL, accessed date, exact figures, reference period) and a **Leads** list (claim → traced source, or "untraced, dropped").
 5. **Write `content.json`** with `"publication": "data_jobs"`, `"format": "standard"`, following the structure above. Image scenes fit the sections, with the mascot (e.g. "the mascot surveying a neon data-city skyline").
-6. **Continue with `workflows/shared_pipeline.md` from S1** (validate → fact-check → charts → image cost gate → render → PDF → privacy (basic) → Quality Checker → gate → draft + PDF → Jasaun reviews and sends).
+6. **Continue with `workflows/shared_pipeline.md` from S1** (validate → fact-check → charts → image cost gate → render → PDF → privacy (basic) → Quality Checker → gate → draft + PDF → the owner reviews and sends).
 
 ## Edge Cases
 - **Indeed returns stale or duplicate gigs** (e.g. "AI Trainer" posts in many cities): `--since`, `--exclude trainer` and the company+title dedupe handle them. Check `excluded_by_reason` in `own_stats.json`.

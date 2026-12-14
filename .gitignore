@@ -21,3 +21,6 @@ config/private/
 
 # QA log can mention flagged private terms
 qa-log.md
+
+brand_assets/
+config/publications/example_lesson.json

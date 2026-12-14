@@ -1,7 +1,7 @@
 # Workflow: Shared Newsletter Pipeline (called by every entry workflow)
 
 ## Objective
-Turn a researched topic into a GOAT Mode-branded issue (email + 1–2 page PDF) and put it in front of Jasaun for review. Entry workflows (`newsletter_data_jobs.md`, plus any private ones in `workflows/private/`) handle the topic-specific part, then hand off here. **Multiple entry workflows share these same research, render and delivery tools.**
+Turn a researched topic into a GOAT Mode-branded issue (email + 1–2 page PDF) and put it in front of the owner for review. Entry workflows (such as `newsletter_data_jobs.md`) handle the topic-specific part, then hand off here. **Multiple entry workflows share these same research, render and delivery tools.**
 
 ## Required Inputs
 - `.tmp/<slug>/` with research notes (and own-stat files, if any) from the entry workflow.
@@ -14,9 +14,9 @@ Turn a researched topic into a GOAT Mode-branded issue (email + 1–2 page PDF) 
    - **Where possible, gather our own stats too** (e.g. median salary and skill shares from collected postings). Record how many postings were used and their date range.
    - **News articles are leads only.** Trace each number to its original source; **if you can't, leave it out.**
    - **Every issue ends with "Sources and methods"** (built automatically from `sources[]` and `methods[]`).
-3. **Facts vs. opinion.** `body_html`, stats and charts hold **sourced facts only**. Jasaun's opinion goes **only** in a section's `my_take` field (rendered under a "MY TAKE" label) or in `takeaways` ("Your moves · My take"). Phrases like "I think", "should", "best", "the smart move" in `body_html` don't belong there: move them to `my_take`.
-4. **Cost gate for images.** Show Jasaun the prompts and total cost first. Run `generate_image.py --confirmed` only after he says yes. Confirmed setup (2026-12-13): `nano-banana-3`, 1K, $0.02/image, max 4/issue.
-5. **Privacy.** `privacy_scan.py` runs in the publication's mode before review. When it blocks, the Quality Checker triages each hit and **Jasaun makes the final call** (below).
+3. **Facts vs. opinion.** `body_html`, stats and charts hold **sourced facts only**. The owner's opinion goes **only** in a section's `my_take` field (rendered under a "MY TAKE" label) or in `takeaways` ("Your moves · My take"). Phrases like "I think", "should", "best", "the smart move" in `body_html` don't belong there: move them to `my_take`.
+4. **Cost gate for images.** Show the owner the prompts and total cost first. Run `generate_image.py --confirmed` only after they say yes. Confirmed setup (2026-12-13): `nano-banana-3`, 1K, $0.02/image, max 4/issue.
+5. **Privacy.** `privacy_scan.py` runs in the publication's mode before review. When it blocks, the Quality Checker triages each hit and **the owner makes the final call** (below).
 6. **Human review before anything sends.** Claude creates only a Gmail **draft** addressed to the sender's own address, and a **private** PDF in Drive. Claude never sends, shares or publishes. `auto_send` is always false, and `review_gate.py` refuses otherwise.
 7. Brand values come only from the publication's brand file (default `config/newsletter_style.json`).
 
@@ -28,7 +28,7 @@ Turn a researched topic into a GOAT Mode-branded issue (email + 1–2 page PDF) 
 | S4 | `tools/generate_image.py` | Nano Banana 3 illustrations via Kie.ai → `img/<id>.jpg` |
 | S5 | `tools/render_newsletter.py` | `preview.html`, `email.html`, `email.txt`, `attachments.json` |
 | S6 | `tools/make_pdf.py` | 1–2 page PDF + `pdf_upload.json` |
-| S7 | `tools/privacy_scan.py`, `tools/privacy_allow.py` | Privacy scan; allowlist only on Jasaun's say |
+| S7 | `tools/privacy_scan.py`, `tools/privacy_allow.py` | Privacy scan; allowlist only on the owner's say |
 | S8 | quality-checker skill | Triage blocked hits; final pass → `quality_check.json` |
 | S9 | `tools/review_gate.py` | Every check must pass → `delivery_args.json` |
 | S10 | Gmail `create_draft` + Drive `create_file` | Draft + private PDF for review |
@@ -43,7 +43,7 @@ Shared helpers: `tools/style.py`, `tools/publication.py`, `tools/_common.py`.
 
 **S3. Charts:** `python tools/make_charts.py <slug>`. Look at each PNG for collisions and wrong numbers.
 
-**S4. Images (cost gate):** `python tools/generate_image.py <slug>` prints the scenes and total without calling the API. Show Jasaun; **only after he approves**: `--confirmed`. Inspect every image: same mascot, on-brand, **no text or numbers**. Redo one with `--only <id> --force` (+$0.02, tell him first).
+**S4. Images (cost gate):** `python tools/generate_image.py <slug>` prints the scenes and total without calling the API. Show the owner; **only after they approve**: `--confirmed`. Inspect every image: same mascot, on-brand, **no text or numbers**. Redo one with `--only <id> --force` (+$0.02, tell them first).
 
 **S5. Render:** `python tools/render_newsletter.py <slug>`. Fix any WARNING. Check `preview.html` (phone layout: screenshot it inside a 375px iframe; headless Edge won't size the window below ~500px).
 
@@ -55,32 +55,32 @@ Shared helpers: `tools/style.py`, `tools/publication.py`, `tools/_common.py`.
 - Allowlisted terms (`config/private/privacy_allowlist.txt`) are skipped; the denylist always wins.
 
 **S8. Quality Checker.**
-- **If S7 blocked, triage:** run the quality-checker skill on each hit in `privacy_report.json`. Label each one **"likely harmless"** (e.g. a tool, place, public company or source) or **"likely private"**, with a one-line reason, and save `privacy_triage.json` `[{id, term, field, context, label, reason}]`. **Show Jasaun the list and STOP.** He makes the final call:
-  - Terms he approves as harmless: `python tools/privacy_allow.py "<term>" …`, **only on his explicit say, never on the label alone**.
+- **If S7 blocked, triage:** run the quality-checker skill on each hit in `privacy_report.json`. Label each one **"likely harmless"** (e.g. a tool, place, public company or source) or **"likely private"**, with a one-line reason, and save `privacy_triage.json` `[{id, term, field, context, label, reason}]`. **Show the owner the list and STOP.** They make the final call:
+  - Terms they approve as harmless: `python tools/privacy_allow.py "<term>" …`, **only on their explicit say, never on the label alone**.
   - Private items: fix them in `content.json`, then redo S1, S5, S6 and S7 until the scan passes.
-- **Final pass (always):** the quality-checker skill reviews `email.txt` for names, dollar amounts (strict only), leads, goals, job plans, and opinion outside "My take". New findings go to Jasaun the same way. When clean, write `quality_check.json` `{"status": "pass", "checked_at": "<iso time>", "notes": "<what was checked>"}`.
+- **Final pass (always):** the quality-checker skill reviews `email.txt` for names, dollar amounts (strict only), leads, goals, job plans, and opinion outside "My take". New findings go to the owner the same way. When clean, write `quality_check.json` `{"status": "pass", "checked_at": "<iso time>", "notes": "<what was checked>"}`.
 
 **S9. Gate:** `python tools/review_gate.py <slug>`. It must print PASS, which writes `delivery_args.json`. If BLOCKED, fix every listed problem. **Never deliver without a PASS.**
 
 **S10. Deliver for review** (arguments from `delivery_args.json`):
 1. First run per publication: if the gate says the Drive folder isn't set, create `My Claude projects/Newsletters` (parent `DRIVE_PROJECTS_FOLDER_ID`) and the publication's subfolder with Drive `create_file` (`contentMimeType: application/vnd.google-apps.folder`). Write the id into `.env` under the publication's `drive_folder_env`, then re-run S9.
-2. Gmail: call the publication's `gmail_tool` (`mcp__claude_ai_Gmail__create_draft`, the jasaunthecoder account) with `to`, `subject`, `htmlBody` = the contents of `email.html`, `body` = the contents of `email.txt`, and `attachments` **in order** (they match `cid:att0…N`).
+2. Gmail: call the publication's `gmail_tool` (`mcp__claude_ai_Gmail__create_draft`, the sender account set in .env) with `to`, `subject`, `htmlBody` = the contents of `email.html`, `body` = the contents of `email.txt`, and `attachments` **in order** (they match `cid:att0…N`).
 3. Drive: `mcp__claude_ai_Google_Drive__create_file` with the `drive_pdf` arguments (private; never share it).
-4. Give Jasaun the draft link and PDF link. **He reviews and sends it himself.**
+4. Give the owner the draft link and PDF link. **They review and send it themselves.**
 
 **S11. Log:** append `{slug, publication, title, date, draft_url, pdf_url}` to `.tmp/issues_log.json`. Add new lessons below.
 
 ## Expected Output
-- **Deliverables:** a Gmail draft (jasaunthecoder) with inline images, plus a private PDF in Drive › My Claude projects › Newsletters › <publication>.
+- **Deliverables:** a Gmail draft (the sender account set in .env) with inline images, plus a private PDF in Drive › My Claude projects › Newsletters › <publication>.
 - **Intermediates** in `.tmp/<slug>/`: `content.json`, `img/`, `preview.html`, `email.*`, `attachments.json`, `<slug>.pdf`, `pdf_upload.json`, `privacy_report.json`, `privacy_triage.json`, `quality_check.json`, `delivery_args.json`.
 
 ## Edge Cases & Failure Handling
 - **A number can't be traced to a primary source:** drop it.
-- **Kie.ai:** 401 = bad key; 402 = no credits (tell Jasaun, don't retry); 429 = wait and retry once. Failed tasks aren't charged. On a timeout, check `recordInfo` with the task id from `image_log.json` before paying again.
-- **Image has text, numbers or an off-model mascot:** regenerate after telling Jasaun the cost; simplify the scene if it repeats.
+- **Kie.ai:** 401 = bad key; 402 = no credits (tell the owner, don't retry); 429 = wait and retry once. Failed tasks aren't charged. On a timeout, check `recordInfo` with the task id from `image_log.json` before paying again.
+- **Image has text, numbers or an off-model mascot:** regenerate after telling the owner the cost; simplify the scene if it repeats.
 - **Gmail clips** messages over ~102 KB: cut copy (the renderer warns at 100 KB).
 - **Images missing in the draft:** the attachments order must match `cid:attN`, with `inline: true`. Other `<img>` tags are stripped.
-- **The Drive connector can only change files it created.** Create new folders and files rather than editing ones Jasaun made.
+- **The Drive connector can only change files it created.** Create new folders and files rather than editing ones the owner made.
 - **The gate blocks for a stale file:** re-run the step it names. The gate compares file times with `content.json`.
 
 ## Kie.ai reference
