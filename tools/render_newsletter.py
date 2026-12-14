@@ -73,7 +73,7 @@ def stat_rows(stats):
 def to_text(c: Content, refs, num) -> str:
     def strip(h):
         h = re.sub(r"<li[^>]*>", "\n  - ", h)
-        h = re.sub(r"</p>|<br\s*/?>", "\n", h)
+        h = re.sub(r"</p>|</ul>|</ol>|<br\s*/?>", "\n", h)
         return html.unescape(re.sub(r"<[^>]+>", "", h)).strip()
 
     out = [c.title.upper(), c.subtitle, "", strip(c.intro)]
