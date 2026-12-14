@@ -4,8 +4,8 @@ Usage:  python tools/make_pdf.py <slug | path/to/content.json>
 Needs:  charts from make_charts.py (and images from generate_image.py, if any).
 Output: <issue dir>/<slug>.pdf  and  <issue dir>/pdf_upload.json (args for the Drive upload)
 Renders tools/templates/newsletter_pdf.html.j2 and prints it with headless Microsoft Edge.
-If the result is over 2 pages it retries in compact mode (no header or section illustrations,
-smaller type); if still over 2 it fails: cut copy.
+If the result is over 2 pages it retries in compact mode (no section illustrations, smaller type);
+if still over 2 it fails: cut copy. The PDF keeps Sources and methods (the email links to them instead).
 """
 import hashlib
 import json
@@ -13,7 +13,6 @@ import os
 import shutil
 import subprocess
 import sys
-from datetime import date
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -22,7 +21,7 @@ from pypdf import PdfReader
 from _common import ROOT
 from newsletter_schema import ChartVisual, issue_dir, load_content
 from publication import load_publication
-from render_newsletter import build_refs, email_logo, find_image, ref_no
+from render_newsletter import build_refs, email_logo, find_image, kicker, ref_no
 from style import load_style
 
 TEMPLATES = Path(__file__).parent / "templates"
@@ -51,11 +50,11 @@ def build_html(c, idir: Path, compact: bool) -> str:
     pub = load_publication(c.publication)
     img_dir = idir / "img"
     img_dir.mkdir(parents=True, exist_ok=True)
-    logo = email_logo(ROOT / style["logos"]["full"], img_dir / "logo_full.png", 400)
-    word = email_logo(ROOT / style["logos"]["wordmark"], img_dir / "wordmark.png", 300)
+    logo = email_logo(ROOT / style["logos"]["full"], img_dir / "logo_pdf.png", 300)
+    bg = c.header_bg()
+    bg_file = img_dir / f"{bg.id}_dark.jpg" if bg else None  # darkened by render_newsletter.py
+    header_bg = uri(bg_file) if bg_file and bg_file.exists() else None
     refs, num = build_refs(c)
-    header = next((v for v in c.images() if v.role == "header"), None)
-    header_file = find_image(img_dir, header.id) if header else None
     sections = []
     for sec in c.sections:
         v = c.visual(sec.visual_id) if sec.visual_id else None
@@ -67,16 +66,11 @@ def build_html(c, idir: Path, compact: bool) -> str:
                          "ref": ref_no(v, num) if isinstance(v, ChartVisual) else None})
     stats = [{"value": s.value, "label": s.label, "context": s.context, "ref": ref_no(s, num)} for s in c.stats]
     cdict = c.model_dump()
-    try:
-        cdict["date_display"] = date.fromisoformat(c.date).strftime("%B %d, %Y").replace(" 0", " ")
-    except ValueError:
-        cdict["date_display"] = c.date
     fonts = {k: uri(ROOT / style["fonts"][k]["file"]) for k in ("headline", "body", "body_bold")}
     env = Environment(loader=FileSystemLoader(TEMPLATES), autoescape=True, undefined=StrictUndefined)
     return env.get_template("newsletter_pdf.html.j2").render(
         c=cdict, style=style, pub=pub, compact=compact, fonts=fonts, refs=refs, stats=stats,
-        sections=sections, header_src=uri(header_file) if header_file else None,
-        img={"logo_full": uri(logo), "wordmark": uri(word)},
+        sections=sections, kicker=kicker(c, style, pub), img={"logo": uri(logo), "header_bg": header_bg},
     )
 
 

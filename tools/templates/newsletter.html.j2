@@ -1,27 +1,33 @@
+{#- Light email layout (Run C, 2026-12-14). Table layout + inline styles (premailer) for Gmail/Outlook.
+    Slot contract checked by render_newsletter.check_slots():
+      * the header band holds exactly one image, data-slot="header", the logo, then the only <h1> (headline) and the kicker
+      * optional header background (img.header_bg, already darkened with navy): background= + CSS on the band <td>,
+        bgcolor navy as the fallback; logo, headline and kicker stay live on top
+      * every section is wrapped in data-section="<slot>"; its image carries data-slot="visual:<id>"
+    Gold = button fill / highlight only. Magenta = small labels only. Cyan = header band only. -#}
 {%- set C = style.colors -%}
-{%- set HF = style.fonts.headline.fallback -%}
-{%- set BF = style.fonts.body.fallback -%}
+{%- set L = style.layout -%}
+{%- set F = L.font_stack -%}
 <!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<meta name="supported-color-schemes" content="dark">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
 <title>{{ c.title }}</title>
-<link href="{{ style.fonts.google_fonts_url }}" rel="stylesheet">
 <style>
   body { margin:0; padding:0; background:{{ C.page_bg }}; }
-  a { color:{{ C.highlight }}; }
   .body-copy p { margin:0 0 14px 0; }
   .body-copy ul, .body-copy ol { margin:0 0 14px 0; padding-left:22px; }
   .body-copy li { margin:0 0 6px 0; }
-  .body-copy strong { color:{{ C.primary }}; }
+  .body-copy a { color:{{ C.link }}; text-decoration:underline; }
+  .body-copy strong { color:{{ C.heading }}; }
   @media only screen and (max-width:620px) {
     .container { width:100% !important; }
-    .px { padding-left:16px !important; padding-right:16px !important; }
-    .stat-cell { display:block !important; width:100% !important; padding:0 0 10px 0 !important; }
-    .h1 { font-size:28px !important; line-height:32px !important; }
+    .px { padding-left:20px !important; padding-right:20px !important; }
+    .stack { display:block !important; width:100% !important; padding:0 0 8px 0 !important; white-space:normal !important; }
+    .h1 { font-size:26px !important; line-height:32px !important; }
   }
 </style>
 </head>
@@ -32,189 +38,151 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ C.page_bg }}" style="background:{{ C.page_bg }};">
 <tr><td align="center" style="padding:24px 8px;">
 
-<table role="presentation" class="container" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ C.card_bg }}"
-       style="width:600px;max-width:600px;background:{{ C.card_bg }};border:1px solid {{ C.primary }};">
+<table role="presentation" class="container" width="{{ L.card_width_px }}" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ C.card_bg }}"
+       style="width:{{ L.card_width_px }}px;max-width:{{ L.card_width_px }}px;background:{{ C.card_bg }};border:1px solid {{ C.border }};">
 
-  {# ---------- masthead ---------- #}
-  <tr><td class="px" align="center" style="padding:28px 24px 8px 24px;">
-    {% if img.logo_full %}<img src="{{ img.logo_full.src }}" width="200" alt="{{ style.brand.name }}" style="display:block;width:200px;max-width:60%;height:auto;border:0;">{% endif %}
-  </td></tr>
-  <tr><td class="px" align="center" style="padding:4px 24px 0 24px;font-family:{{ BF }};font-size:13px;letter-spacing:2px;text-transform:uppercase;color:{{ C.highlight }};">
-    {{ pub.name }} &nbsp;//&nbsp; {{ c.date_display }}
-  </td></tr>
-  <tr><td class="px" style="padding:20px 24px 0 24px;">
-    <div style="height:2px;line-height:2px;font-size:2px;background:{{ C.primary }};">&nbsp;</div>
-  </td></tr>
-
-  {# ---------- title ---------- #}
-  <tr><td class="px" style="padding:22px 24px 4px 24px;">
-    <h1 class="h1" style="margin:0;font-family:{{ HF }};font-weight:700;font-size:34px;line-height:38px;color:{{ C.text }};">{{ c.title }}</h1>
-    {% if c.subtitle %}<p style="margin:10px 0 0 0;font-family:{{ BF }};font-size:18px;line-height:24px;color:{{ C.highlight }};">{{ c.subtitle }}</p>{% endif %}
+  {# ---------- header band: logo top-left, headline (white), kicker (small) ---------- #}
+  {%- if img.get("header_bg") %}
+  <tr><td data-band="header" class="px" align="left" valign="top" bgcolor="{{ C.header_bg }}" background="{{ img.header_bg.src }}" style="background-color:{{ C.header_bg }};background-image:url('{{ img.header_bg.src }}');background-size:cover;background-position:center bottom;background-repeat:no-repeat;padding:20px 32px 24px 32px;text-align:left;">
+  {%- else %}
+  <tr><td data-band="header" class="px" align="left" bgcolor="{{ C.header_bg }}" style="background:{{ C.header_bg }};padding:20px 32px 22px 32px;text-align:left;">
+  {%- endif %}
+    {% if img.logo %}<img data-slot="header" src="{{ img.logo.src }}" width="{{ L.logo_width_px }}" alt="{{ style.brand.name }}" style="display:block;width:{{ L.logo_width_px }}px;height:auto;border:0;">{% endif %}
+    <h1 class="h1" style="margin:16px 0 0 0;font-family:{{ F }};font-weight:bold;font-size:{{ L.headline_px }}px;line-height:{{ L.headline_px + 6 }}px;color:{{ C.header_text }};">{{ c.title }}</h1>
+    <p style="margin:10px 0 0 0;font-family:{{ F }};font-size:12px;line-height:18px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:{{ C.highlight }};">{{ kicker }}</p>
   </td></tr>
 
-  {# ---------- header art ---------- #}
-  {% if header %}
-  <tr><td class="px" style="padding:20px 24px 0 24px;">
-    {% if header.src %}
-      <img src="{{ header.src }}" width="552" alt="{{ header.alt }}" style="display:block;width:100%;max-width:552px;height:auto;border:0;">
-    {% elif preview %}
-      <div style="border:2px dashed {{ C.accent }};padding:40px 12px;text-align:center;font-family:{{ BF }};color:{{ C.accent }};">Header image not generated yet ({{ header.id }})</div>
-    {% endif %}
-  </td></tr>
+  {# ---------- subhead (the headline lives in the header band) ---------- #}
+  {% if c.subtitle %}
+  <tr><td class="px" style="padding:24px 32px 0 32px;font-family:{{ F }};font-size:18px;line-height:26px;color:{{ C.muted }};">{{ c.subtitle }}</td></tr>
   {% endif %}
 
   {# ---------- intro ---------- #}
-  <tr><td class="px body-copy" style="padding:22px 24px 0 24px;font-family:{{ BF }};font-size:17px;line-height:26px;color:{{ C.text }};">
+  <tr><td class="px body-copy" style="padding:22px 32px 0 32px;font-family:{{ F }};font-size:{{ L.body_px }}px;line-height:{{ L.line_height }};color:{{ C.text }};">
     {{ c.intro | safe }}
   </td></tr>
 
-  {# ---------- lesson: what I learned ---------- #}
+  {# ---------- lesson: what I learned + TL;DR ---------- #}
   {% if c.format == "lesson" and c.learned_html %}
-  <tr><td class="px" style="padding:14px 24px 0 24px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ C.panel_bg }}" style="background:{{ C.panel_bg }};border-left:4px solid {{ C.accent }};">
-      <tr><td style="padding:16px 18px 4px 18px;font-family:{{ HF }};font-weight:700;font-size:15px;letter-spacing:2px;color:{{ C.accent }};">WHAT I LEARNED</td></tr>
-      <tr><td class="body-copy" style="padding:4px 18px 8px 18px;font-family:{{ BF }};font-size:17px;line-height:26px;color:{{ C.text }};">{{ c.learned_html | safe }}</td></tr>
+  <tr><td class="px" style="padding:6px 32px 0 32px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ C.panel_bg }}" style="background:{{ C.panel_bg }};border-left:3px solid {{ C.heading }};">
+      <tr><td style="padding:14px 18px 2px 18px;font-family:{{ F }};font-weight:bold;font-size:12px;letter-spacing:1.5px;color:{{ C.accent }};">WHAT I LEARNED</td></tr>
+      <tr><td class="body-copy" style="padding:4px 18px 6px 18px;font-family:{{ F }};font-size:{{ L.body_px }}px;line-height:{{ L.line_height }};color:{{ C.text }};">{{ c.learned_html | safe }}</td></tr>
+    </table>
+  </td></tr>
+  {% endif %}
+  {% if c.format == "lesson" and c.tldr %}
+  <tr><td class="px body-copy" style="padding:14px 32px 0 32px;font-family:{{ F }};font-size:{{ L.body_px }}px;line-height:{{ L.line_height }};color:{{ C.text }};">
+    <p style="margin:0 0 6px 0;font-weight:bold;font-size:13px;letter-spacing:1.5px;color:{{ C.heading }};">TL;DR</p>
+    <ul>{% for t in c.tldr %}<li>{{ t }}</li>{% endfor %}</ul>
+  </td></tr>
+  {% endif %}
+
+  {# ---------- in this issue ---------- #}
+  {% if c.in_this_issue %}
+  <tr><td class="px" style="padding:6px 32px 0 32px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ C.panel_bg }}" style="background:{{ C.panel_bg }};border-left:3px solid {{ C.heading }};">
+      <tr><td style="padding:14px 18px 4px 18px;font-family:{{ F }};font-weight:bold;font-size:13px;letter-spacing:1.5px;color:{{ C.heading }};">IN THIS ISSUE</td></tr>
+      {% for t in c.in_this_issue %}
+      <tr><td style="padding:2px 18px 6px 18px;font-family:{{ F }};font-size:{{ L.body_px }}px;line-height:{{ L.line_height }};color:{{ C.text }};">{{ loop.index }}.&nbsp; {{ t }}</td></tr>
+      {% endfor %}
+      <tr><td style="height:8px;line-height:8px;font-size:8px;">&nbsp;</td></tr>
     </table>
   </td></tr>
   {% endif %}
 
-  {# ---------- TL;DR ---------- #}
-  <tr><td class="px" style="padding:10px 24px 0 24px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ C.panel_bg }}" style="background:{{ C.panel_bg }};border-left:4px solid {{ C.primary }};">
-      <tr><td style="padding:16px 18px 6px 18px;font-family:{{ HF }};font-weight:700;font-size:15px;letter-spacing:2px;color:{{ C.primary }};">TL;DR</td></tr>
-      {% for t in c.tldr %}
-      <tr><td style="padding:0 18px 10px 18px;font-family:{{ BF }};font-size:16px;line-height:22px;color:{{ C.text }};">
-        <span style="color:{{ C.accent }};">&#9632;</span>&nbsp; {{ t }}
-      </td></tr>
-      {% endfor %}
-      <tr><td style="height:6px;line-height:6px;font-size:6px;">&nbsp;</td></tr>
-    </table>
-  </td></tr>
-
-  {# ---------- stat cards ---------- #}
-  {% if stat_rows %}
-  <tr><td class="px" style="padding:22px 24px 0 24px;">
-    {% for row in stat_rows %}
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:10px;">
-      <tr>
-      {% for s in row %}
-        <td class="stat-cell" valign="top" width="{{ (100 / row|length)|int }}%" style="padding:0 {{ 0 if loop.last else 10 }}px 0 0;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ C.panel_bg }}" style="background:{{ C.panel_bg }};border:1px solid {{ C.border }};border-top:3px solid {{ C.accent }};">
-            <tr><td style="padding:14px 14px 2px 14px;font-family:{{ HF }};font-weight:700;font-size:30px;line-height:34px;color:{{ C.primary }};">{{ s.value }}</td></tr>
-            <tr><td style="padding:2px 14px 4px 14px;font-family:{{ BF }};font-weight:700;font-size:15px;line-height:19px;color:{{ C.text }};">{{ s.label }}</td></tr>
-            <tr><td style="padding:0 14px 12px 14px;font-family:{{ BF }};font-size:13px;line-height:17px;color:{{ C.muted }};">
-              {{ s.context }}{% if s.ref %} <a href="#ref-{{ s.ref }}" style="color:{{ C.highlight }};text-decoration:none;">[{{ s.ref }}]</a>{% endif %}
-            </td></tr>
-          </table>
-        </td>
-      {% endfor %}
-      </tr>
-    </table>
-    {% endfor %}
-  </td></tr>
-  {% endif %}
-
-  {# ---------- sections ---------- #}
+  {# ---------- lesson: stat cards ---------- #}
   {% if c.format == "lesson" %}
-  <tr><td class="px" style="padding:30px 24px 0 24px;font-family:{{ HF }};font-weight:700;font-size:14px;letter-spacing:3px;color:{{ C.highlight }};">WHAT THE DATA SAYS</td></tr>
+  <tr><td class="px" style="padding:28px 32px 0 32px;font-family:{{ F }};font-weight:bold;font-size:13px;letter-spacing:1.5px;color:{{ C.heading }};">WHAT THE DATA SAYS</td></tr>
+  {% for s in stats %}
+  <tr><td class="px" style="padding:10px 32px 0 32px;font-family:{{ F }};font-size:{{ L.body_px }}px;line-height:{{ L.line_height }};color:{{ C.text }};">
+    <strong style="color:{{ C.heading }};font-size:22px;">{{ s.value }}</strong>&nbsp; {{ s.label }}. <span style="color:{{ C.muted }};">{{ s.context }}</span>
+  </td></tr>
+  {% endfor %}
   {% endif %}
+
+  {# ---------- sections: my take first, then facts, then at most one visual ---------- #}
   {% for sec in sections %}
-  <tr><td class="px" style="padding:26px 24px 0 24px;">
+  <tr><td data-section="{{ sec.slot }}" class="px" style="padding:30px 32px 0 32px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-      <tr>
-        <td width="14" valign="middle" style="width:14px;"><div style="width:10px;height:10px;background:{{ C.accent }};font-size:1px;line-height:1px;">&nbsp;</div></td>
-        <td valign="middle" style="font-family:{{ HF }};font-weight:700;font-size:22px;line-height:26px;color:{{ C.text }};padding-left:6px;">{{ sec.heading }}</td>
-      </tr>
-      <tr><td colspan="2" style="padding-top:8px;"><div style="height:2px;line-height:2px;font-size:2px;background:{{ C.primary }};width:80px;">&nbsp;</div></td></tr>
+      <tr><td style="border-top:1px solid {{ C.border }};padding-top:24px;font-family:{{ F }};font-weight:bold;font-size:22px;line-height:28px;color:{{ C.heading }};">{{ sec.heading }}</td></tr>
+      {% if sec.my_take %}
+      <tr><td style="padding-top:12px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-left:3px solid {{ C.heading }};">
+          <tr><td style="padding:0 0 2px 14px;font-family:{{ F }};font-weight:bold;font-size:12px;letter-spacing:1.5px;color:{{ C.accent }};">MY TAKE</td></tr>
+          <tr><td style="padding:0 0 0 14px;font-family:{{ F }};font-size:17px;line-height:{{ L.line_height }};color:{{ C.text }};">{{ sec.my_take }}</td></tr>
+        </table>
+      </td></tr>
+      {% endif %}
+      <tr><td class="body-copy" style="padding-top:14px;font-family:{{ F }};font-size:{{ L.body_px }}px;line-height:{{ L.line_height }};color:{{ C.text }};">
+        {{ sec.body_html | safe }}
+      </td></tr>
+      {% if sec.visual %}
+      <tr><td style="padding-top:2px;">
+        {% if sec.visual.src %}
+          <img data-slot="visual:{{ sec.visual.id }}" src="{{ sec.visual.src }}" width="536" alt="{{ sec.visual.alt }}" style="display:block;width:100%;max-width:536px;height:auto;border:1px solid {{ C.border }};">
+          {% if sec.visual.source %}<div style="padding-top:6px;font-family:{{ F }};font-size:13px;line-height:18px;color:{{ C.muted }};">{{ sec.visual.source.prefix }} <a href="{{ sec.visual.source.url }}" style="color:{{ C.muted }};text-decoration:underline;">{{ sec.visual.source.text }}</a></div>{% endif %}
+        {% elif preview %}
+          <div style="border:2px dashed {{ C.accent }};padding:30px 12px;text-align:center;font-family:{{ F }};color:{{ C.accent }};">Image not generated yet ({{ sec.visual.id }})</div>
+        {% endif %}
+      </td></tr>
+      {% endif %}
     </table>
   </td></tr>
-  <tr><td class="px body-copy" style="padding:14px 24px 0 24px;font-family:{{ BF }};font-size:17px;line-height:26px;color:{{ C.text }};">
-    {{ sec.body_html | safe }}
-  </td></tr>
-  {% if sec.visual %}
-  <tr><td class="px" style="padding:6px 24px 0 24px;">
-    {% if sec.visual.src %}
-      <img src="{{ sec.visual.src }}" width="552" alt="{{ sec.visual.alt }}" style="display:block;width:100%;max-width:552px;height:auto;border:1px solid {{ C.border }};">
-      {% if sec.visual.ref %}<div style="padding-top:6px;font-family:{{ BF }};font-size:12px;color:{{ C.muted }};">See <a href="#ref-{{ sec.visual.ref }}" style="color:{{ C.highlight }};text-decoration:none;">[{{ sec.visual.ref }}]</a> in Sources and methods.</div>{% endif %}
-    {% elif preview %}
-      <div style="border:2px dashed {{ C.accent }};padding:30px 12px;text-align:center;font-family:{{ BF }};color:{{ C.accent }};">Image not generated yet ({{ sec.visual.id }})</div>
-    {% endif %}
-  </td></tr>
-  {% endif %}
-  {% if sec.my_take %}
-  <tr><td class="px" style="padding:14px 24px 0 24px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-left:3px solid {{ C.accent }};">
-      <tr><td style="padding:2px 0 2px 14px;font-family:{{ HF }};font-weight:700;font-size:12px;letter-spacing:2px;color:{{ C.accent }};">MY TAKE</td></tr>
-      <tr><td style="padding:2px 0 2px 14px;font-family:{{ BF }};font-style:italic;font-size:16px;line-height:23px;color:{{ C.muted }};">{{ sec.my_take }}</td></tr>
-    </table>
-  </td></tr>
-  {% endif %}
   {% endfor %}
 
   {# ---------- lesson: one action ---------- #}
   {% if c.format == "lesson" and c.action %}
-  <tr><td class="px" style="padding:28px 24px 0 24px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ C.primary }}" style="background:{{ C.primary }};">
-      <tr><td style="padding:16px 18px 4px 18px;font-family:{{ HF }};font-weight:700;font-size:14px;letter-spacing:2px;color:{{ C.on_primary }};">YOUR ONE ACTION THIS WEEK</td></tr>
-      <tr><td style="padding:2px 18px 16px 18px;font-family:{{ BF }};font-weight:700;font-size:18px;line-height:25px;color:{{ C.on_primary }};">{{ c.action }}</td></tr>
+  <tr><td class="px" style="padding:28px 32px 0 32px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ C.panel_bg }}" style="background:{{ C.panel_bg }};border-left:3px solid {{ C.heading }};">
+      <tr><td style="padding:14px 18px 2px 18px;font-family:{{ F }};font-weight:bold;font-size:12px;letter-spacing:1.5px;color:{{ C.heading }};">YOUR ONE ACTION THIS WEEK</td></tr>
+      <tr><td style="padding:2px 18px 14px 18px;font-family:{{ F }};font-weight:bold;font-size:17px;line-height:{{ L.line_height }};color:{{ C.text }};">{{ c.action }}</td></tr>
     </table>
   </td></tr>
   {% endif %}
 
-  {# ---------- takeaways ---------- #}
+  {# ---------- your moves ---------- #}
   {% if c.takeaways %}
-  <tr><td class="px" style="padding:28px 24px 0 24px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid {{ C.highlight }};">
-      <tr><td style="padding:16px 18px 6px 18px;font-family:{{ HF }};font-weight:700;font-size:15px;letter-spacing:2px;color:{{ C.highlight }};">YOUR MOVES &nbsp;<span style="color:{{ C.accent }};">&middot; MY TAKE</span></td></tr>
+  <tr><td class="px" style="padding:32px 32px 0 32px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{{ C.panel_bg }}" style="background:{{ C.panel_bg }};border:1px solid {{ C.border }};">
+      <tr><td style="padding:16px 18px 6px 18px;font-family:{{ F }};font-weight:bold;font-size:18px;color:{{ C.heading }};">Your moves &nbsp;<span style="font-size:12px;letter-spacing:1.5px;color:{{ C.accent }};">MY TAKE</span></td></tr>
       {% for t in c.takeaways %}
-      <tr><td style="padding:0 18px 10px 18px;font-family:{{ BF }};font-size:16px;line-height:22px;color:{{ C.text }};">
-        <span style="color:{{ C.primary }};font-weight:700;">{{ loop.index }}.</span>&nbsp; {{ t }}
+      <tr><td style="padding:2px 18px 8px 18px;font-family:{{ F }};font-size:{{ L.body_px }}px;line-height:{{ L.line_height }};color:{{ C.text }};">
+        <strong style="color:{{ C.heading }};">{{ loop.index }}.</strong>&nbsp; {{ t }}
       </td></tr>
       {% endfor %}
-      <tr><td style="height:6px;line-height:6px;font-size:6px;">&nbsp;</td></tr>
+      <tr><td style="height:8px;line-height:8px;font-size:8px;">&nbsp;</td></tr>
     </table>
   </td></tr>
   {% endif %}
 
-  {# ---------- CTA ---------- #}
+  {# ---------- one button ---------- #}
   {% set cta = c.cta or pub.cta %}
   {% if cta %}
-  <tr><td class="px" align="center" style="padding:28px 24px 0 24px;">
+  <tr><td class="px" align="center" style="padding:28px 32px 0 32px;">
     <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-      <td bgcolor="{{ C.primary }}" style="background:{{ C.primary }};clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);">
-        <a href="{{ cta.url }}" style="display:inline-block;padding:14px 34px;font-family:{{ HF }};font-weight:700;font-size:17px;letter-spacing:1px;text-transform:uppercase;color:{{ C.on_primary }};text-decoration:none;">{{ cta.text }}</a>
+      <td bgcolor="{{ C.primary }}" style="background:{{ C.primary }};border-radius:4px;">
+        <a href="{{ cta.url }}" style="display:inline-block;padding:14px 30px;font-family:{{ F }};font-weight:bold;font-size:16px;color:{{ C.on_primary }};text-decoration:none;border-radius:4px;">{{ cta.text }}</a>
       </td>
     </tr></table>
   </td></tr>
   {% endif %}
 
-  {# ---------- sources and methods ---------- #}
-  <tr><td class="px" style="padding:34px 24px 0 24px;">
-    <div style="height:1px;line-height:1px;font-size:1px;background:{{ C.border }};">&nbsp;</div>
-  </td></tr>
-  <tr><td class="px" style="padding:18px 24px 0 24px;font-family:{{ HF }};font-weight:700;font-size:17px;color:{{ C.text }};">
-    <a name="sources" style="color:{{ C.text }};text-decoration:none;">Sources and methods</a>
-  </td></tr>
-  <tr><td class="px" style="padding:8px 24px 0 24px;font-family:{{ BF }};font-size:13px;line-height:19px;color:{{ C.muted }};">
-    {% for r in refs %}
-    <p id="ref-{{ r.n }}" style="margin:0 0 8px 0;">
-      <a name="ref-{{ r.n }}" style="color:{{ C.primary }};text-decoration:none;font-weight:700;">[{{ r.n }}]</a>&nbsp;
-      {% if r.kind == "source" %}
-        {{ r.item.publisher }}, <a href="{{ r.item.url }}" style="color:{{ C.highlight }};">{{ r.item.title }}</a> (accessed {{ r.item.accessed }}).
-      {% else %}
-        <span style="color:{{ C.text }};">Our analysis:</span> {{ r.item.description }}
-        Data: {{ r.item.data_source }}; query "{{ r.item.query }}"; {{ r.item.n_used }} postings used, {{ r.item.n_excluded }} excluded; posted {{ r.item.date_range }}.
-        A snapshot of collected postings, not a national estimate.
-      {% endif %}
-    </p>
-    {% endfor %}
-    <p style="margin:0 0 8px 0;">Every statistic comes from a primary source or from our own count described above. Text marked "My take" is opinion; everything else is sourced. Illustrations are AI-generated and contain no data.</p>
-  </td></tr>
+  {# ---------- sign-off ---------- #}
+  {% if pub.sign_off %}
+  <tr><td class="px" style="padding:28px 32px 0 32px;font-family:{{ F }};font-size:{{ L.body_px }}px;line-height:{{ L.line_height }};color:{{ C.text }};">{{ pub.sign_off }}</td></tr>
+  {% endif %}
 
   {# ---------- footer ---------- #}
-  <tr><td class="px" align="center" style="padding:28px 24px 28px 24px;">
-    {% if img.wordmark %}<img src="{{ img.wordmark.src }}" width="150" alt="{{ style.brand.name }}" style="display:block;width:150px;height:auto;border:0;margin:0 auto;">{% endif %}
-    <p style="margin:10px 0 0 0;font-family:{{ BF }};font-size:14px;color:{{ C.highlight }};">{{ style.brand.tagline }}</p>
+  <tr><td class="px" style="padding:32px 32px 28px 32px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr><td style="border-top:1px solid {{ C.border }};padding-top:18px;font-family:{{ F }};font-size:13px;line-height:20px;color:{{ C.muted }};">
+        <a href="{{ pub.methods_url }}" style="color:{{ C.link }};font-weight:bold;text-decoration:underline;">How we got these numbers &rarr;</a><br>
+        Text marked "My take" is opinion; everything else is sourced.<br>
+        {{ style.brand.newsletter_name }} &middot; {{ style.brand.tagline }}<br>
+        <a href="{{ pub.unsubscribe_url }}" style="color:{{ C.muted }};text-decoration:underline;">Unsubscribe</a>
+      </td></tr>
+    </table>
   </td></tr>
 </table>
 

@@ -1,5 +1,9 @@
 """Render every chart visual in content.json as a branded PNG, from real data only.
 
+Light theme (Run C): white background, navy and gray marks, one highlight (magenta) for the
+series or bar named in the chart's `highlight` field. Values and labels use text inks, never
+the series colour.
+
 Usage: python tools/make_charts.py <slug | path/to/content.json>
 Output: <issue dir>/img/<visual id>.png  (1200 x 720 px)
 """
@@ -81,9 +85,23 @@ def fit_right(fig, ax, texts, margin=0.965):
         ax.set_position([x0, y0, max(0.4, w - (right - margin) - 0.01), h])
 
 
+def series_colors(chart: ChartVisual) -> list[str]:
+    """Highlight colour for the highlighted series; navy, then gray, for the rest (fixed order)."""
+    hl, rest = load_style()["charts"]["series"][0], load_style()["charts"]["series"][1:]
+    out, i = [], 0
+    for s in chart.data.series:
+        if chart.highlight and s.name == chart.highlight:
+            out.append(hl)
+        else:
+            out.append(rest[min(i, len(rest) - 1)])
+            i += 1
+    return out
+
+
 def bar(ax, chart, colors, horizontal=False, big_labels=False):
     labels, series = chart.data.labels, chart.data.series
     n = len(series)
+    hl = load_style()["charts"]["series"][0]
     width = 0.7 / n
     bg = load_style()["charts"]["bg"]
     text = load_style()["charts"]["text"]
@@ -96,7 +114,10 @@ def bar(ax, chart, colors, horizontal=False, big_labels=False):
     for si, s in enumerate(series):
         offs = [p - 0.35 + width * (si + 0.5) for p in pos]
         vals = [v or 0 for v in s.values]
-        kw = dict(color=colors[si], edgecolor=bg, linewidth=1.2, label=s.name)
+        col = colors[si]
+        if n == 1 and chart.highlight in labels:  # one series: highlight a single bar
+            col = [hl if lab == chart.highlight else colors[0] for lab in labels]
+        kw = dict(color=col, edgecolor=bg, linewidth=1.2, label=s.name)
         bars = ax.barh(offs, vals, height=width, **kw) if horizontal else ax.bar(offs, vals, width=width, **kw)
         for b, v in zip(bars, s.values):
             if v is None:
@@ -131,7 +152,9 @@ def line(ax, chart, colors):
     x = list(range(len(labels)))
     ends = []
     for si, s in enumerate(series):
-        ax.plot(x, s.values, color=colors[si], linewidth=1.6, label=s.name, solid_capstyle="round")
+        lw = 2.6 if s.name == chart.highlight else 1.8
+        ax.plot(x, s.values, color=colors[si], linewidth=lw, label=s.name, solid_capstyle="round",
+                zorder=3 if s.name == chart.highlight else 2)
         last = max(i for i, v in enumerate(s.values) if v is not None)
         ax.plot([last], [s.values[last]], "o", color=colors[si], markersize=5.5,
                 markeredgecolor=load_style()["charts"]["bg"], markeredgewidth=1.2)
@@ -172,7 +195,9 @@ def donut(ax, chart, colors):
 
 def render(chart: ChartVisual, content: Content, out_path):
     st = load_style()["charts"]
-    colors = st["series"]
+    colors = series_colors(chart)
+    if len(chart.data.series) == 1 and not chart.highlight:
+        colors = [st["series"][1]]  # navy by default; magenta only when asked for
     with plt.rc_context(chart_rcparams()):
         fig = plt.figure(figsize=(st["width_px"] / st["dpi"], st["height_px"] / st["dpi"]), dpi=st["dpi"])
         top = 0.78 if chart.subtitle else 0.83
@@ -182,7 +207,7 @@ def render(chart: ChartVisual, content: Content, out_path):
             kind = "hbar"  # more slices than distinct brand hues: bars read better
         if kind == "donut":
             ax = fig.add_axes([0.05, 0.12 + lift, 0.42, top - 0.14 - lift])
-            donut(ax, chart, colors)
+            donut(ax, chart, st["series"])  # slices need distinct hues
         elif kind in ("hbar", "comparison"):
             longest = max(len(lab) for lab in chart.data.labels)
             left = min(0.45, 0.06 + longest * 0.016)

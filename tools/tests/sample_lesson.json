@@ -38,14 +38,6 @@
   ],
   "visuals": [
     {
-      "id": "header_art",
-      "type": "image",
-      "role": "header",
-      "prompt": "The mascot standing on a rooftop overlooking a glowing neon city of data pipes at night",
-      "use_mascot": true,
-      "alt": "The GOAT Mode mascot overlooking a neon data city"
-    },
-    {
       "id": "postings_trend",
       "type": "chart",
       "chart_kind": "line",

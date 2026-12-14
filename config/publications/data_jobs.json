@@ -19,5 +19,11 @@
   "cta": {
     "text": "Enter GOAT Mode",
     "url": "https://www.linkedin.com/in/jasaun-knight/"
-  }
+  },
+  "topic_label": "Data Jobs",
+  "sign_off": "— Jasaun",
+  "methods_url": "[METHODS_URL]",
+  "unsubscribe_url": "[UNSUBSCRIBE_URL]",
+  "require_preview_approval": true,
+  "email_header_background": false
 }

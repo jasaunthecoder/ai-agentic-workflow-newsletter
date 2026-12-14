@@ -49,7 +49,7 @@ Each publication has its own config in `config/publications/`. Brand colors and 
 - **"My take" labels**: opinion is visually separated from sourced facts.
 - **Review gate**: a script that refuses delivery unless the schema, privacy scan, quality check and PDF all pass.
 - **Human approval before sending**: the agent only creates drafts. I review and send them myself.
-- **A "Sources and methods" section** in every issue.
+- **Sources linked inline** in every issue, with the full "Sources and methods" list in `sources.md` and the PDF (the email footer links to it).
 
 ## Setup
 Requires Python 3.11+ (tested on 3.14) and [Claude Code](https://claude.com/claude-code) with the Gmail, Google Drive and Indeed connectors enabled.

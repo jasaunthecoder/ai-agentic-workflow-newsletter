@@ -5,6 +5,12 @@ Hard rules enforced here:
     `own_analysis` (method_ref -> a methods[] entry). News is never a source.
   * Image prompts must not ask for numbers, text or data visuals: those are
     matplotlib-only.
+  * Every chart sits in exactly one section (max one visual per section), so each
+    image has one slot. The email header holds only the logo as an <img>; an optional
+    `header_bg` image (max one, never in a section) may sit behind it as the band's
+    background, darkened by the renderer.
+  * Standard format (Run C layout): 3-item `in_this_issue`, no stat cards; numbers
+    live in section sentences with the source linked inline.
 
 Usage:  python tools/newsletter_schema.py <slug | path/to/content.json>
 """
@@ -107,12 +113,26 @@ class ChartVisual(Sourced):
     value_decimals: int = Field(default=0, ge=0, le=3)
     alt: str
     note: str = ""
+    highlight: Optional[str] = Field(
+        default=None,
+        description="Series name (or, for a one-series bar chart, the bar label) the text is about. "
+        "Drawn in the highlight colour; everything else in navy/gray.")
+
+    @model_validator(mode="after")
+    def _highlight_exists(self):
+        if self.highlight:
+            names = [s.name for s in self.data.series]
+            if len(names) == 1 and self.chart_kind != "line":
+                names = names + self.data.labels
+            if self.highlight not in names:
+                raise ValueError(f"chart '{self.id}': highlight '{self.highlight}' is not a series or bar label ({names})")
+        return self
 
 
 class ImageVisual(Strict):
     id: str
     type: Literal["image"]
-    role: Literal["header", "section"]
+    role: Literal["header", "header_bg", "section"]
     prompt: str = Field(min_length=10)
     use_mascot: bool = True
     alt: str
@@ -151,13 +171,16 @@ class CTA(Strict):
 class Content(Strict):
     publication: str
     format: Literal["standard", "lesson"] = "standard"
-    title: str
+    title: str = Field(description="Headline shown in the email (no date)")
+    subject: Optional[str] = Field(default=None, description="Email subject line; defaults to title")
     subtitle: str = ""
     preheader: str = ""
     date: str
     topic: str
     intro: str
-    tldr: list[str] = Field(min_length=1, max_length=5)
+    tldr: list[str] = Field(default_factory=list, max_length=5, description="lesson format: TL;DR bullets")
+    in_this_issue: list[str] = Field(default_factory=list, max_length=4,
+                                     description="standard format: the 'In this issue' list (3 items)")
     sections: list[Section] = Field(min_length=1)
     stats: list[Stat] = Field(default_factory=list, max_length=6)
     visuals: list[Visual] = Field(default_factory=list)
@@ -185,6 +208,13 @@ class Content(Strict):
                 problems.append("lesson format needs action (one action for the reader)")
             if not self.stats and not self.charts():
                 problems.append("lesson format needs at least one sourced stat or chart (What the data says)")
+            if not self.tldr:
+                problems.append("lesson format needs tldr")
+        if self.format == "standard":
+            if len(self.in_this_issue) != 3:
+                problems.append(f"standard format needs exactly 3 in_this_issue items (found {len(self.in_this_issue)})")
+            if self.stats:
+                problems.append("standard format has no stat cards: put each number in a section sentence with its source linked")
         source_ids = [s.id for s in self.sources]
         method_ids = [m.id for m in self.methods]
         visual_ids = [v.id for v in self.visuals]
@@ -209,12 +239,24 @@ class Content(Strict):
                 problems.append(f"sections[{i}]: visual_id '{sec.visual_id}' is not in visuals[]")
 
         images = [v for v in self.visuals if isinstance(v, ImageVisual)]
-        headers = [v for v in images if v.role == "header"]
-        if len(headers) > 1:
-            problems.append(f"only one header image allowed, found {len(headers)}")
-        for h in headers:
-            if any(sec.visual_id == h.id for sec in self.sections):
-                problems.append(f"header image '{h.id}' is placed automatically; don't attach it to a section")
+        for h in [v for v in images if v.role == "header"]:
+            problems.append(f"image '{h.id}' has role 'header': the email header holds only the logo. "
+                            "Use role 'section' and attach it to a section, or drop it")
+        bgs = [v for v in images if v.role == "header_bg"]
+        if len(bgs) > 1:
+            problems.append(f"only one header_bg image allowed (found {[v.id for v in bgs]})")
+        for v in bgs:
+            if v.use_mascot:
+                problems.append(f"header_bg '{v.id}': use_mascot must be false (the logo already sits on top)")
+        # one slot per image: each visual in exactly one section (header_bg: in none)
+        for v in self.visuals:
+            n = sum(sec.visual_id == v.id for sec in self.sections)
+            if isinstance(v, ImageVisual) and v.role == "header_bg":
+                if n:
+                    problems.append(f"header_bg '{v.id}' is attached to a section; it belongs only behind the header band")
+                continue
+            if n != 1:
+                problems.append(f"visual '{v.id}' is attached to {n} sections; it must be in exactly one")
         cap = load_style()["kie"]["max_images_per_issue"]
         if len(images) > cap:
             problems.append(f"{len(images)} images exceeds max_images_per_issue ({cap})")
@@ -228,6 +270,9 @@ class Content(Strict):
 
     def images(self) -> list[ImageVisual]:
         return [v for v in self.visuals if isinstance(v, ImageVisual)]
+
+    def header_bg(self):
+        return next((v for v in self.images() if v.role == "header_bg"), None)
 
     def visual(self, vid: str):
         return next((v for v in self.visuals if v.id == vid), None)

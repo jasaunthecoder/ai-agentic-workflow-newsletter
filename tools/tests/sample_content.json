@@ -7,11 +7,6 @@
   "date": "2026-12-13",
   "topic": "tool test fixture",
   "intro": "<p>This fixture exercises every block in the template: stat cards, three chart kinds, a header image, a section image, sources and methods. <strong>None of these numbers are real.</strong></p>",
-  "tldr": [
-    "Fake headline one about the sample market.",
-    "Fake headline two, with a longer sentence to test wrapping across lines in the TL;DR box.",
-    "Fake headline three."
-  ],
   "sections": [
     {
       "heading": "Demand in the sample market",
@@ -36,38 +31,7 @@
       "visual_id": "art_pipeline"
     }
   ],
-  "stats": [
-    {
-      "label": "Sample median salary",
-      "value": "$95K",
-      "context": "Fake value from fixture postings",
-      "source_type": "own_analysis",
-      "method_ref": "m1"
-    },
-    {
-      "label": "Sample job growth",
-      "value": "+12%",
-      "context": "Fake projection",
-      "source_type": "primary",
-      "source_ref": "s1"
-    },
-    {
-      "label": "Sample postings",
-      "value": "1,234",
-      "context": "Fake count",
-      "source_type": "primary",
-      "source_ref": "s2"
-    }
-  ],
   "visuals": [
-    {
-      "id": "header_art",
-      "type": "image",
-      "role": "header",
-      "prompt": "The mascot standing on a rooftop overlooking a glowing neon city of data pipes at night",
-      "use_mascot": true,
-      "alt": "The GOAT Mode mascot overlooking a neon data city"
-    },
     {
       "id": "art_pipeline",
       "type": "image",
@@ -125,7 +89,8 @@
       "unit": "",
       "source_type": "primary",
       "source_ref": "s2",
-      "alt": "Line chart of a fake postings index for analyst and engineer roles, January to August"
+      "alt": "Line chart of a fake postings index for analyst and engineer roles, January to August",
+      "highlight": "Analyst"
     },
     {
       "id": "salary_compare",
@@ -219,5 +184,10 @@
   "takeaways": [
     "Fake takeaway one.",
     "Fake takeaway two."
+  ],
+  "in_this_issue": [
+    "Fake headline one about the sample market.",
+    "Fake headline two, with a longer sentence to test wrapping across lines in the TL;DR box.",
+    "Fake headline three."
   ]
 }

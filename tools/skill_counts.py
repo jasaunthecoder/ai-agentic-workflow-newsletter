@@ -4,6 +4,7 @@ Usage:
   python tools/skill_counts.py <slug> --query "data analyst" [--query "data engineer"]
          [--exclude trainer,intern] [--since 2026-09-15]
          [--exclude-job-type part-time,internship,temporary] [--input postings.json]
+         [--drop-ids JOBSEARCH_648,...]
 Input:  .tmp/<slug>/postings.json with `description` filled (save get_job_details results as
         raw/indeed_detail__<JobId>.md, then run indeed_to_postings.py)
 Skills: config/skills.json
@@ -34,11 +35,11 @@ def compile_skills():
     return out
 
 
-def count(postings, query, exclude, since, bad_types, phrase=False):
+def count(postings, query, exclude, since, bad_types, phrase=False, drop_ids=()):
     skills = compile_skills()
     seen, kept, excluded = set(), [], {}
     for p in query_pool(postings, query):
-        reason = base_filter(p, query, exclude, since, bad_types, seen, phrase)
+        reason = base_filter(p, query, exclude, since, bad_types, seen, phrase, drop_ids)
         if reason is None and not (p.get("description") or "").strip():
             reason = "no description fetched"
         if reason:
@@ -48,7 +49,8 @@ def count(postings, query, exclude, since, bad_types, phrase=False):
             kept.append(p)
     n = len(kept)
     result = {"query": query, "n_with_description": n, "excluded_by_reason": excluded,
-              "since": since, "title_rule": "exact phrase" if phrase else "all words", "exclude_terms": exclude, "excluded_job_types": list(bad_types)}
+              "since": since, "title_rule": "exact phrase" if phrase else "all words", "exclude_terms": exclude, "excluded_job_types": list(bad_types),
+              "dropped_ids": list(drop_ids)}
     if not n:
         result["warning"] = "no postings with descriptions; do not publish skill shares"
         return result
@@ -75,6 +77,7 @@ def main():
     ap.add_argument("--phrase", action="store_true")
     ap.add_argument("--exclude-job-type", default="part-time,internship,temporary")
     ap.add_argument("--input")
+    ap.add_argument("--drop-ids", default="")
     args = ap.parse_args()
 
     out_dir = TMP / args.slug
@@ -83,11 +86,12 @@ def main():
     postings = json.loads(open(src, encoding="utf-8").read())
     exclude = [x.strip() for x in args.exclude.split(",") if x.strip()]
     bad = [x.strip() for x in args.exclude_job_type.split(",") if x.strip()]
+    drop_ids = [x.strip() for x in args.drop_ids.split(",") if x.strip()]
 
     out = out_dir / "own_stats.json"
     report = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
     report["skills_collected_on"] = date.today().isoformat()
-    report["skills"] = {q: count(postings, q, exclude, args.since, bad, args.phrase) for q in args.query}
+    report["skills"] = {q: count(postings, q, exclude, args.since, bad, args.phrase, drop_ids) for q in args.query}
     out.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     for q, r in report["skills"].items():

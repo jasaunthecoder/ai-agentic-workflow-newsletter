@@ -12,12 +12,15 @@ Usage:
   python tools/posting_stats.py <slug> --query "data analyst" [--query "data engineer"]
          [--exclude intern,director,trainer] [--since 2026-10-01]
          [--exclude-job-type part-time,internship,temporary] [--input path/to/postings.json]
+         [--drop-ids JOBSEARCH_648,...]   # manual drops, e.g. a duplicate repost the dedupe missed
 
 Rules (deterministic, so the numbers are reproducible):
   * keep postings whose `query` matches and whose title contains every word of the query
   * drop titles containing any --exclude term
   * drop postings older than --since, or whose job_type is in --exclude-job-type
   * dedupe on company + title (one job advertised in many cities counts once)
+  * drop --drop-ids by hand (e.g. the same job reposted by two staffing firms); logged as
+    "manual drop: duplicate repost" so n_excluded still adds up
   * annualize: hour x2080, day x260, week x52, month x12
   * one value per posting = midpoint of min/max (or the single bound given)
   * drop postings with no salary, or an annual value outside 15,000-1,000,000
@@ -94,12 +97,14 @@ def query_pool(postings: list, query: str) -> list:
 
 
 def base_filter(p: dict, query: str, exclude: list[str], since, bad_types, seen: set,
-                phrase: bool = False):
+                phrase: bool = False, drop_ids=()):
     """Shared selection rules (posting_stats + skill_counts). Returns an exclusion reason or None.
     Adds the posting's dedupe key to `seen` when it is kept."""
     title = p.get("title", "")
     key = (p.get("company", "").strip().lower(), title.strip().lower())
     jt = (p.get("job_type") or "").strip().lower()
+    if p.get("id") in drop_ids:
+        return "manual drop: duplicate repost"
     if since and p.get("posted_date") and p["posted_date"] < since:
         return f"posted before {since}"
     if jt and any(jt == b.lower() for b in bad_types):
@@ -115,12 +120,12 @@ def base_filter(p: dict, query: str, exclude: list[str], since, bad_types, seen:
 
 
 def analyse(postings: list, query: str, exclude: list[str], since: str = None,
-            bad_types: list[str] = (), phrase: bool = False) -> dict:
+            bad_types: list[str] = (), phrase: bool = False, drop_ids=()) -> dict:
     pool = query_pool(postings, query)
     excluded, used, seen = [], [], set()
     for p in pool:
         title = p.get("title", "")
-        reason = base_filter(p, query, exclude, since, bad_types, seen, phrase)
+        reason = base_filter(p, query, exclude, since, bad_types, seen, phrase, drop_ids)
         if reason is None:
             value, basis = annual_value(p)
             if value is None:
@@ -143,6 +148,7 @@ def analyse(postings: list, query: str, exclude: list[str], since: str = None,
         "exclude_terms": exclude,
         "since": since,
         "excluded_job_types": list(bad_types),
+        "dropped_ids": list(drop_ids),
         "n_collected": len(pool),
         "n_used": len(used),
         "n_excluded": len(excluded),
@@ -181,6 +187,7 @@ def main():
     ap.add_argument("--exclude-job-type", default="part-time,internship,temporary",
                     help="comma-separated job types to drop (default: part-time,internship,temporary)")
     ap.add_argument("--input", help="postings.json path (default .tmp/<slug>/postings.json)")
+    ap.add_argument("--drop-ids", default="", help="comma-separated posting ids to drop by hand (duplicate reposts)")
     args = ap.parse_args()
 
     out_dir = TMP / args.slug
@@ -190,11 +197,12 @@ def main():
         postings = json.load(f)
     exclude = [x.strip() for x in args.exclude.split(",") if x.strip()]
     bad_types = [x.strip() for x in args.exclude_job_type.split(",") if x.strip()]
+    drop_ids = [x.strip() for x in args.drop_ids.split(",") if x.strip()]
 
     out = out_dir / "own_stats.json"
     report = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
     report.update({"collected_on": date.today().isoformat(), "input_file": str(src),
-                   "results": {q: analyse(postings, q, exclude, args.since, bad_types, args.phrase) for q in args.query}})
+                   "results": {q: analyse(postings, q, exclude, args.since, bad_types, args.phrase, drop_ids) for q in args.query}})
     out.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
     for q, r in report["results"].items():

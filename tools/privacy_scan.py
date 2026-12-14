@@ -54,12 +54,14 @@ def plain(text: str) -> str:
     return html.unescape(re.sub(r"<[^>]+>", " ", text or "")).strip()
 
 
-PROSE = ("intro", "learned_html", "action", "tldr", "takeaways", "body_html", "pdf_body_html", "my_take")
+PROSE = ("intro", "learned_html", "action", "tldr", "in_this_issue", "takeaways", "body_html", "pdf_body_html", "my_take")
 
 
 def text_fields(c: Content):
     """Yield (field, text, sourced) for every reader-visible string."""
     yield "title", c.title, False
+    if c.subject:
+        yield "subject", c.subject, False
     yield "subtitle", c.subtitle, False
     yield "preheader", c.preheader, False
     yield "intro", c.intro, False
@@ -69,6 +71,8 @@ def text_fields(c: Content):
         yield "action", c.action, False
     for i, t in enumerate(c.tldr):
         yield f"tldr[{i}]", t, False
+    for i, t in enumerate(c.in_this_issue):
+        yield f"in_this_issue[{i}]", t, False
     for i, t in enumerate(c.takeaways):
         yield f"takeaways[{i}]", t, False
     for i, s in enumerate(c.sections):

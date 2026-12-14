@@ -45,6 +45,16 @@ class Publication(BaseModel):
     gmail_tool: str
     delivery: Delivery
     cta: Optional[CTA] = None
+    topic_label: Optional[str] = None  # kicker: "<newsletter> · <topic_label> · <date>"
+    sign_off: Optional[str] = None  # e.g. "— Jasaun"
+    methods_url: str = "[METHODS_URL]"  # footer "How we got these numbers →" (placeholder until hosted)
+    unsubscribe_url: str = "[UNSUBSCRIBE_URL]"  # placeholder; the sending platform fills it
+    # True: stop after rendering, show the owner preview.html, and deliver only after they OK it
+    # (approve_preview.py records the OK; review_gate.py blocks without it). False skips the stop;
+    # the gate, slot check and privacy scan still have to pass.
+    require_preview_approval: bool = True
+    # Gmail strips cid background images (Run C read-back), so the header_bg image is PDF-only by default.
+    email_header_background: bool = False
 
     @property
     def brand_path(self):
