@@ -6,6 +6,7 @@ token.json
 # Disposable intermediates
 .tmp/
 .tmp_runA/
+.tmp_runB/
 
 # Python
 __pycache__/

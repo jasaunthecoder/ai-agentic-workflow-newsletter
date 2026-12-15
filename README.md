@@ -36,7 +36,7 @@ Each publication has its own config in `config/publications/`. Brand colors and 
 2. **Own stats**: salary medians and ranges from live job postings (`posting_stats.py`, `skill_counts.py`), reported with the sample size and date range.
 3. **Write + validate**: `content.json` is checked against a schema (`newsletter_schema.py`).
 4. **Charts**: branded matplotlib charts from real data (`make_charts.py`).
-5. **Image**: one header illustration from Nano Banana 3 via Kie.ai (`generate_image.py`). Illustrations only, never numbers, and the cost is approved before each run.
+5. **Images (optional)**: the email header uses only the logo. Illustrations from Nano Banana 3 via Kie.ai (`generate_image.py`) are added only when wanted, inside a section, and the cost is approved first. An optional darkened header background appears in the PDF only. Illustrations never contain numbers; data visuals are always charts.
 6. **Fact-check**: an independent checker agent compares every claim to its source.
 7. **Render**: email HTML and plain text (`render_newsletter.py`), plus a PDF (`make_pdf.py`).
 8. **Privacy scan**: blocks emails, phone numbers and private terms (`privacy_scan.py`).
@@ -48,6 +48,8 @@ Each publication has its own config in `config/publications/`. Brand colors and 
 - **My own job-posting stats**: computed from postings, not copied from articles.
 - **"My take" labels**: opinion is visually separated from sourced facts.
 - **Review gate**: a script that refuses delivery unless the schema, privacy scan, quality check and PDF all pass.
+- **Preview approval**: after rendering, the agent stops and shows me the preview before creating any draft. My OK is tied to the exact email files (`approve_preview.py`), so any later change needs a new OK.
+- **Image slot check**: every image is tagged with its slot. The render and the review gate fail if the header holds anything but the logo, a chart lands outside its own section, or an image is missing or used twice. After drafting, the agent reads the draft back to confirm each image is in place.
 - **Human approval before sending**: the agent only creates drafts. I review and send them myself.
 - **Sources linked inline** in every issue, with the full "Sources and methods" list in `sources.md` and the PDF (the email footer links to it).
 
