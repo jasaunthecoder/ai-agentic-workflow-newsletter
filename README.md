@@ -60,11 +60,29 @@ cp .env.example .env      # then fill in your own values (Kie.ai key, Drive fold
 ```
 
 ## Run it
-Open the project in Claude Code and ask:
+The newsletter isn't tied to one subject. Open the project in Claude Code and ask:
+
+> Create a newsletter about [your topic].
+
+Claude researches the topic from primary sources, writes the issue, then runs the shared pipeline in `workflows/shared_pipeline.md`: validate, fact-check, charts, render, privacy scan, review gate, then a Gmail draft and a private PDF. It stops for your approval at the rendered preview, at any image cost and at the privacy triage. It never sends anything.
+
+Every issue belongs to a **publication**, a small config in `config/publications/<id>.json`. It sets the format, audience, tone, privacy mode, kicker label and Drive folder. The schema rejects an issue whose publication has no config, so a brand-new topic needs one first (see below).
+
+### Example topic workflow: data jobs
+`workflows/newsletter_data_jobs.md` is the worked example. It covers the data analyst and data engineer job market, and adds topic-specific steps before handing off to the shared pipeline:
+- collects real job postings with the Indeed connector (`indeed_to_postings.py`)
+- computes pay medians and ranges from those postings in Python (`posting_stats.py`)
+- counts which skills the postings ask for (`skill_counts.py`)
+
+Its publication config is `config/publications/data_jobs.json`. To run it:
 
 > Run `workflows/newsletter_data_jobs.md` for this month's issue.
 
-The agent follows the workflow and stops for your approval at the image cost and the privacy triage. At the end it gives you links to the Gmail draft and the PDF.
+### Add your own topic
+1. Copy `workflows/_TEMPLATE.md` to `workflows/newsletter_<topic>.md`. Fill in the objective, the sources to use, any topic-specific tools and the issue structure, and end the steps with "continue with `workflows/shared_pipeline.md`" (as the data jobs workflow does).
+2. Copy `config/publications/data_jobs.json` to `config/publications/<topic>.json`. Change `id`, `name`, `workflow`, `audience`, `topic_label`, the `cta` and the Drive folder settings.
+3. Create the Drive folder and put its id in `.env` under the name you set in `drive_folder_env`. The review gate blocks delivery until it's set.
+4. Ask Claude Code to run your new workflow, or to "create a newsletter about [your topic]".
 
 Run the tests:
 
