@@ -3,7 +3,7 @@
 ## Why I built this
 I built this to learn agentic workflows with Claude Code during Nate Herk's 7-Day AIS Challenge, then customized it well beyond the tutorial. It was also a chance to put skills from my Per Scholas bootcamp back to work, like Git, version control and the command line. The research, stats and charts in each issue sharpen the same skills I use as a data analyst.
 
-AI tools moved so fast that some of what I learned early in bootcamp was already outdated, so I kept learning on my own and built custom Claude skills. Reusing one of them, a fact-checker that works as the workflow's checker agent (a step most agentic workflows need), caught 10 errors across 98 claims before anything was sent.
+AI tools moved so fast that some of what I learned early in bootcamp was already outdated, so I kept learning on my own and built custom Claude skills. Reusing one of them, a fact-checker that works as the workflow's checker agent (a step most agentic workflows need), caught 10 errors across 98 claims before anything was sent. *Noted mistake - this is a step in the .md not a skill. The only skill tested was a custom copywriter skill I made and it was used on run B and C.
 
 ## What I learned
 AI is probabilistic, so it can give a slightly different answer each run. Scripts are deterministic, so they give the same answer every time. My workflow files (.md) tell the agent what to do and when, but anything that has to be exact runs as a Python script: job-posting stats, charts, the privacy scan and the review gate. The AI handles judgment, like writing and choosing what matters. The code handles the parts that must never drift.
